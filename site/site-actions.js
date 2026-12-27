@@ -51,14 +51,20 @@ const ACTIONS = [
     execute: ({ stepId }) => file().markDone(stepId),
   },
   {
+    name: "record_papers_handed_in", effect: "write",
+    inputSchema: object({ id: ORG, date: { type: "string", format: "date", description: 'The exact day the bank had every paper, as YYYY-MM-DD. "Yesterday" is one day, so work it out from today. Do not guess from "last week".' } }, ["id", "date"]),
+    description: "Record the day a bank received the last paper, which starts its 15 days. Returns the date it must settle by, and whether it is late. Call it only when the visitor says every paper is in and names the day.",
+    execute: ({ id, date }) => file().handIn(id, date),
+  },
+  {
     name: "who_learns_what", effect: "read", inputSchema: object(),
     description: "Read, for each organisation, which facts its letter contains and which are left out. The certificate and the organisation's own forms may show more. Call it when the visitor asks about privacy or what a letter says.",
     execute: () => ({ organisations: file().disclosures() }),
   },
   {
-    name: "open_draft_letter", effect: "write", inputSchema: object({ id: ORG }, ["id"]),
-    description: "Open the draft letter to one organisation on the page for the visitor to read. The page fills in names and numbers itself; you do not see the text. Call it when the visitor asks for or about a letter.",
-    execute: ({ id }) => App.page.showLetter(id),
+    name: "open_draft_letter", effect: "write", inputSchema: object({ id: ORG, kind: { type: "string", enum: ["first", "late"], description: "first tells them of the death. late asks a bank for overdue money, reasons and interest." } }, ["id"]),
+    description: "Open a letter to one organisation on the page for the visitor to read. The page fills in names and numbers itself; you do not see the text. Call it when the visitor asks for or about a letter. Use kind late only for a bank whose 15 days are over.",
+    execute: ({ id, kind }) => App.page.showLetter(id, kind),
   },
   {
     name: "release_letter", effect: "irreversible", inputSchema: object({ id: ORG }, ["id"]),

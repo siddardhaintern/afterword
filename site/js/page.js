@@ -1,5 +1,7 @@
 // Draws the page from the case. All text goes in with textContent, never as HTML.
 import { CaseFile } from "./case-file.js";
+import { calendar, datesIn } from "./calendar.js";
+import { understand } from "./listen.js";
 import { longDate } from "./plan.js";
 import { SOURCES, TYPES } from "./rules.js";
 import { FIELDS, learns } from "./disclosure.js";
@@ -17,6 +19,7 @@ export class App {
 
   constructor() {
     this.asked = new Set();
+    this.opened = new Set();
     this.file = new CaseFile({ onChange: () => this.ready && this.draw() });
     this.ready = true;
     this.wire();
@@ -24,7 +27,13 @@ export class App {
   }
 
   wire() {
-    $("#start").addEventListener("click", () => { $("#tell").scrollIntoView(); $("#people [name=personName]").focus({ preventScroll: true }); });
+    $("#say-text").addEventListener("input", () => this.drawHeard());
+    $("#say").addEventListener("submit", (e) => { e.preventDefault(); this.takeIn(); });
+    $("#print-plan").addEventListener("click", () => window.print());
+    $("#save-dates").addEventListener("click", () => this.saveDates());
+    // Paper cannot be unfolded, so print every step in full.
+    window.addEventListener("beforeprint", () => { this.printing = true; this.draw(); });
+    window.addEventListener("afterprint", () => { this.printing = false; this.draw(); });
     $("#example").addEventListener("click", () => { this.asked.clear(); this.file.loadExample(); $("#example-note").hidden = false; this.fillPeople(); $("#order").scrollIntoView(); });
     $("#clear").addEventListener("click", () => { this.asked.clear(); this.file.reset(); $("#example-note").hidden = true; this.fillPeople(); $("#people [name=personName]").focus(); });
     $("#people").addEventListener("submit", (e) => e.preventDefault());
@@ -55,6 +64,46 @@ export class App {
       if (result.ok) this.showLetter(this.openLetter); else $("#letter-note").textContent = result.reason;
     });
     this.drawAddForm();
+  }
+
+  describe({ type, label, nominee }) {
+    return `${label || TYPES[type].name}${{ yes: ", with a nominee", no: ", no nominee" }[nominee] ?? ""}`;
+  }
+
+  drawHeard() {
+    const { items, diedOn } = understand($("#say-text").value, this.file.today());
+    const words = [...(diedOn ? [`Died on ${longDate(diedOn)}`] : []), ...items.map((i) => this.describe(i))];
+    $("#say-heard").replaceChildren(...words.map((w) => el("li", { textContent: w })));
+    $("#say-msg").textContent = "";
+    return { items, diedOn };
+  }
+
+  /** Put what the sentence says into the plan. What is already there stays. */
+  takeIn() {
+    const { items, diedOn } = this.drawHeard();
+    if (!items.length) {
+      $("#say-msg").textContent = "I could not find a bank, insurer, phone company or office in that. Name one, or add it to the list below.";
+      return;
+    }
+    if (!$("#example-note").hidden) { this.file.reset(); $("#example-note").hidden = true; }
+    const refused = [];
+    for (const item of items) {
+      const there = this.file.data.items.find((i) => i.type === item.type && i.label === (item.label || TYPES[item.type].name));
+      if (there) { if (item.nominee !== "unsure") this.file.update(there.id, { nominee: item.nominee }); continue; }
+      const result = this.file.add(item);
+      if (!result.ok) refused.push(result.reason);
+    }
+    if (diedOn) this.file.setDate(diedOn);
+    this.fillPeople();
+    $("#say-msg").textContent = refused.join(" ") || "Done. The plan is below. Check that the list is right.";
+    $("#order").scrollIntoView();
+    $("#order-h").focus({ preventScroll: true });
+  }
+
+  saveDates() {
+    const link = el("a", { href: URL.createObjectURL(new Blob([calendar(this.file.plan(), this.file.today())], { type: "text/calendar" })), download: "afterword-dates.ics" });
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   }
 
   drawAddForm() {
@@ -101,6 +150,7 @@ export class App {
     $("#order-sum").textContent = this.file.data.items.length
       ? `${left} of ${steps.length} steps left. The marked ones can be done now; the rest wait for them.`
       : "Two steps come first for every family. Add an organisation and its steps will appear here.";
+    $("#save-dates").hidden = !datesIn(steps).length;
     $("#steps").replaceChildren(...steps.map((s) => this.drawStep(s, steps)));
   }
 
@@ -108,14 +158,21 @@ export class App {
     const names = s.waitingFor.map((id) => steps.find((x) => x.id === id).title);
     let state = { done: "Done", ready: "You can do this now", waiting: names.length > 2 ? `Waits for ${names.length} steps above` : `Waits for: ${names.join("; ")}` }[s.state];
     if (s.daysLeft !== null) state += s.daysLeft >= 0 ? `. Due by ${longDate(s.due)}, ${s.daysLeft} ${s.daysLeft === 1 ? "day" : "days"} left` : `. The free period ended on ${longDate(s.due)}; you can still register, with a fee`;
-    const li = el("li", { className: s.state }, el("h3", { textContent: s.title }), el("p", { className: "state", textContent: state }));
+    let li = el("li", { className: s.state }, el("h3", { textContent: s.title }), el("p", { className: "state", textContent: state }));
+    if (s.clock && s.state !== "done") li.append(this.drawClock(s));
     if (s.state !== "done") {
       if (s.why) li.append(el("p", { className: "why", textContent: s.why }));
+      const outer = li;
+      const more = this.foldable(s);
+      li = more;
       if (s.papers.length) li.append(el("p", { textContent: "Take with you:" }), el("ul", {}, ...s.papers.map((p) => el("li", { textContent: p }))));
       li.append(el("p", { textContent: s.note }));
       if (s.timing) li.append(el("p", { textContent: s.timing }));
       if (s.source) li.append(el("p", { className: "small" }, "Source: ", el("a", { href: SOURCES[s.source].url, target: "_blank", rel: "noopener", textContent: SOURCES[s.source].label })));
       if (s.kind === "advice" && s.type) li.append(el("p", { className: "small", textContent: "The timing is our advice, not a legal rule." }));
+      li = outer;
+      li.append(more);
+      if (s.type === "bank" && s.state === "ready") li.append(this.drawHandIn(s));
     }
     const actions = el("p", { className: "actions" });
     if (s.state === "done") actions.append(this.button("Undo", `do-${s.id}`, () => this.file.undo(s.id)));
@@ -128,6 +185,34 @@ export class App {
     }
     li.append(actions);
     return li;
+  }
+
+  /** Steps that must wait stay folded, so the page shows what to do now. */
+  foldable(s) {
+    if (s.state !== "waiting" || this.printing) return el("div");
+    const box = el("details", { open: this.opened.has(s.id) }, el("summary", { textContent: s.papers.length ? "Papers and details" : "Details" }));
+    box.addEventListener("toggle", () => (box.open ? this.opened.add(s.id) : this.opened.delete(s.id)));
+    return box;
+  }
+
+  drawClock(s) {
+    const { from, due, daysLeft } = s.clock;
+    const late = daysLeft < 0;
+    const days = Math.abs(daysLeft);
+    const box = el("div", { className: late ? "clock late" : "clock" },
+      el("strong", { textContent: late ? `${days} ${days === 1 ? "day" : "days"} late` : `${days} ${days === 1 ? "day" : "days"} left for the bank` }),
+      el("p", { textContent: late ? `The bank had every paper on ${longDate(from)} and had to settle by ${longDate(due)}. It now owes you the reasons and, if the delay is its fault, interest.` : `The bank had every paper on ${longDate(from)}. It must settle by ${longDate(due)}.` }));
+    if (late) box.append(this.button("See the late-payment letter", `late-${s.id}`, () => this.showLetter(s.itemId, "late"), ""));
+    return box;
+  }
+
+  drawHandIn(s) {
+    const input = el("input", { type: "date", value: s.clock?.from ?? "", max: this.file.today() });
+    input.dataset.key = `handin-${s.id}`;
+    const error = el("p", { className: "error" });
+    error.setAttribute("role", "alert");
+    input.addEventListener("change", () => { const r = this.file.handIn(s.itemId, input.value); if (!r.ok) error.textContent = r.reason; });
+    return el("div", { className: "hand-in" }, el("label", {}, "The day the bank had every paper", input), error, el("p", { className: "small", textContent: "This starts the bank's 15 days." }));
   }
 
   drawMatrix() {
@@ -153,9 +238,10 @@ export class App {
     $("#ledger").replaceChildren(...(list.length ? list.map((e) => el("li", {}, el("span", { textContent: `${e.to}, ${longDate(e.on)}` }), this.button("Open", `ledger-${e.itemId}`, () => this.showLetter(e.itemId)))) : [el("li", { textContent: "None yet." })]));
   }
 
-  showLetter(id) {
+  showLetter(id, kind = "first") {
     const item = this.file.item(id);
     if (!item) return { ok: false, reason: "That organisation is not on the list." };
+    if (kind === "late") return this.showLateLetter(item);
     const released = this.file.data.ledger.find((e) => e.itemId === id);
     this.openLetter = id;
     $("#letter-h").textContent = released ? `Released letter to ${item.label}` : `Draft letter to ${item.label}`;
@@ -165,6 +251,19 @@ export class App {
     $("#letter-copy").hidden = $("#letter-print").hidden = !released;
     if (!$("#letter").open) $("#letter").showModal();
     return { ok: true, to: item.label };
+  }
+
+  showLateLetter(item) {
+    const text = this.file.lateLetter(item.id);
+    if (!text) return { ok: false, reason: item.type === "bank" ? "This bank is not late yet, or the day it had every paper is not recorded." : "Only a bank has this 15-day limit." };
+    this.openLetter = item.id;
+    $("#letter-h").textContent = `Late-payment letter to ${item.label}`;
+    $("#letter-text").textContent = text;
+    $("#letter-note").textContent = "Print or copy this and deliver it yourself. Keep a copy, and the bank's confirmation that it had every paper.";
+    $("#letter-release").hidden = true;
+    $("#letter-copy").hidden = $("#letter-print").hidden = false;
+    if (!$("#letter").open) $("#letter").showModal();
+    return { ok: true, to: item.label, kind: "late", next: "The visitor prints or copies it and hands it in. Afterword does not send it." };
   }
 }
 

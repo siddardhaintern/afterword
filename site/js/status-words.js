@@ -6,7 +6,7 @@ const WORDS = [
   [/Nila Mobile Desk/i, "Asking Nila Mobile's assistant…"],
   [/Website Release Letter/i, "Waiting for your decision…"],
   [/Letter Desk|Website Open Draft|Website Who Learns/i, "Looking at the letters…"],
-  [/Sequence Keeper|Website (Get Plan|Check Step|Mark Step)/i, "Checking the safe order…"],
+  [/Sequence Keeper|Website (Get Plan|Check Step|Mark Step|Record Papers)/i, "Checking the safe order…"],
   [/Website Papers/i, "Looking up the papers…"],
   [/Website (Get Case|Add Organisation|Update Organisation|Set Date)/i, "Going through your list…"],
   [/Website Get Bereavement/i, "Reading our rules…"],

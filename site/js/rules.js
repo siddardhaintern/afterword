@@ -30,8 +30,8 @@ export const AMOUNT = ["under_5_lakh", "5_to_15_lakh", "over_15_lakh", "unsure"]
 
 const DEATH_CERT = "Death certificate";
 
-// RBI directions, paragraphs 7(h), 9, 10, 31 and 33.
-const BANK_TIMING = "The bank must settle within 15 calendar days of receiving every paper (paragraph 31). If the bank causes a delay, it must give you the reasons and pay interest of at least the Bank Rate plus 4% a year (paragraph 33).";
+// RBI directions, paragraphs 7(h), 9, 10, 29, 31 and 33.
+const BANK_TIMING = "When you hand in the last paper, ask for a written confirmation that the bank has everything (paragraph 29). The bank must then settle within 15 calendar days (paragraph 31). If the bank causes a delay, it must give you the reasons and pay interest of at least the Bank Rate plus 4% a year (paragraph 33).";
 
 function bankPapers(item) {
   if (item.nominee === "yes") {

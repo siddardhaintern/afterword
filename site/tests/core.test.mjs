@@ -8,6 +8,7 @@ import { addDays } from "../js/plan.js";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { stripTypeScriptTypes } from "node:module";
 import { fileURLToPath } from "node:url";
+import { calendar } from "../js/calendar.js";
 import { plainStatus } from "../js/status-words.js";
 import { steadyFetch } from "../js/steady-model.js";
 
@@ -236,4 +237,32 @@ test("when every model is at its limit for the minute, it waits once and carries
   calls = 0;
   assert.equal((await steady(99)(GOOGLE, ask("gemini-3.8-flash"))).status, 429);
   assert.equal(calls, 5);
+});
+
+test("a bank's 15 days start when it has every paper, and a late bank gets its letter", () => {
+  const c = example();
+  const { id } = byType(c, "bank");
+  assert.equal(c.handIn(id, "2027-01-06").ok, false);
+  assert.equal(c.handIn(byType(c, "mobile").id, "2027-01-04").ok, false);
+  assert.deepEqual(c.handIn(id, "2027-01-04"), { ok: true, papersHandedIn: "4 January 2027", bankMustSettleBy: "19 January 2027", bankIsLate: false, daysLeft: 14 });
+  assert.equal(c.lateLetter(id), null);
+  c.now = () => new Date(2027, 0, 19, 12);
+  assert.equal(c.lateLetter(id), null, "the 15th day is still in time");
+  c.now = () => new Date(2027, 0, 20, 12);
+  const text = c.lateLetter(id);
+  assert.match(text, /on 4 January 2027.*settled by 19 January 2027/);
+  assert.match(text, /Bank Rate plus 4%/);
+  const record = { ...c.data.people, others: c.data.items.filter((i) => i.id !== id).map((i) => i.label) };
+  assert.deepEqual(leaks("bank", text, record), []);
+  assert.equal(c.clockForAgents(c.item(id)).daysLate, 1);
+});
+
+test("the calendar holds the dates and nothing private", () => {
+  const c = example();
+  c.handIn(byType(c, "bank").id, "2027-01-04");
+  const text = calendar(c.plan(), c.today());
+  assert.match(text, /DTSTART;VALUE=DATE:20270120/);
+  assert.equal(text.match(/BEGIN:VEVENT/g).length, 2);
+  assert.doesNotMatch(text, /Raghav|Meera|0142|00000 /);
+  assert.ok(text.split("\r\n").every((l) => Buffer.byteLength(l) <= 75));
 });

@@ -2,7 +2,7 @@
 import { TYPES, NOMINEE, AMOUNT, SOURCES } from "./rules.js";
 import { buildPlan, longDate, whatIf } from "./plan.js";
 import { FIELDS, learns, withheld } from "./disclosure.js";
-import { writeLetter } from "./letters.js";
+import { writeLateLetter, writeLetter } from "./letters.js";
 import { PARTNERS } from "./partners.js";
 
 const PRIVATE = ["personName", "registrationNo", "yourName", "relation", "yourPhone"];
@@ -77,6 +77,30 @@ export class CaseFile {
     return { ok: true, ...this.publicItem(item) };
   }
 
+  /** The day a bank had every paper. An empty date clears it. */
+  handIn(id, date) {
+    const item = this.item(id);
+    if (!item) return refuse("That organisation is not on the list.", "id");
+    if (item.type !== "bank") return refuse("The 15-day limit is for bank deposits only.", "id");
+    if (date && (!ISO.test(date) || Number.isNaN(Date.parse(date)))) return refuse("Give the date as YYYY-MM-DD.", "date");
+    if (date > this.today()) return refuse("That date is in the future.", "date");
+    if (date && this.data.diedOn && date < this.data.diedOn) return refuse("That date is before the date of death.", "date");
+    item.handedIn = date || "";
+    this.changed();
+    return { ok: true, ...this.clockForAgents(item) };
+  }
+
+  clockForAgents(item) {
+    const clock = this.plan().find((s) => s.id === item.id)?.clock;
+    if (!clock) return {};
+    return {
+      papersHandedIn: longDate(clock.from),
+      bankMustSettleBy: longDate(clock.due),
+      bankIsLate: clock.daysLeft < 0,
+      ...(clock.daysLeft < 0 ? { daysLate: -clock.daysLeft, whatToDo: "The late-payment letter is ready on the page. It asks for the reasons and the interest." } : { daysLeft: clock.daysLeft }),
+    };
+  }
+
   remove(id) {
     if (!this.item(id)) return refuse("That organisation is not on the list.", "id");
     if (this.data.ledger.some((e) => e.itemId === id)) return refuse("A letter to them has been released, so they stay on the record.");
@@ -114,6 +138,12 @@ export class CaseFile {
   letter(id) {
     const item = this.item(id);
     return item ? writeLetter(item, this.record(item), this.today()) : null;
+  }
+
+  /** The letter for a bank past its 15 days, or null while it still has time. */
+  lateLetter(id) {
+    const step = this.plan().find((s) => s.id === id);
+    return step?.clock?.daysLeft < 0 ? writeLateLetter(this.item(id), this.record(this.item(id)), step.clock, this.today()) : null;
   }
 
   checkRelease(id) {
@@ -173,6 +203,7 @@ export class CaseFile {
       why: s.why || undefined,
       timing: s.timing,
       due: s.due ? longDate(s.due) : undefined,
+      ...(s.clock ? this.clockForAgents(this.item(s.id)) : {}),
       daysLeft: s.daysLeft ?? undefined,
       basis: s.kind === "advice" ? "Afterword's advice, not a legal rule" : "Published procedure",
       source: s.source ? SOURCES[s.source].url : undefined,

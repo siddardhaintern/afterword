@@ -19,6 +19,30 @@ const ASK = {
 
 const blank = (v, label) => v || `[${label}]`;
 
+/** Asks a bank that is past its 15 days for the money, the reasons and the interest. */
+export function writeLateLetter(item, record, clock, today) {
+  const f = onlyWhatTheyNeed("bank", record);
+  return [
+    longDate(today),
+    "",
+    `To: ${item.label}`,
+    `Subject: Late settlement of a deposit claim. Death of ${blank(f.personName, "name")}`,
+    "",
+    `${TYPES.bank.refLabel}: ${blank(f.ref, "number")}`,
+    "",
+    `You received all the documents for this claim on ${longDate(clock.from)}. Under paragraph 31 of the Reserve Bank of India (Settlement of Claims in respect of Deceased Customers of Banks) Directions, 2025, it was to be settled by ${longDate(clock.due)}.`,
+    "",
+    "Please:",
+    "1. settle the claim now;",
+    "2. tell me in writing the reasons for the delay;",
+    "3. where the delay is the bank's, pay interest on the amount due for the period of delay, at not less than the Bank Rate plus 4% a year, as paragraph 33 requires.",
+    "",
+    blank(f.yourName, "your name"),
+    ...(f.relation ? [`Relationship: ${f.relation}`] : []),
+    ...(f.yourPhone ? [`Phone: ${f.yourPhone}`] : []),
+  ].join("\n");
+}
+
 export function writeLetter(item, record, today) {
   const f = onlyWhatTheyNeed(item.type, record);
   const lines = [

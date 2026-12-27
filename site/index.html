@@ -19,17 +19,26 @@
 </header>
 <main>
   <section class="intro">
-    <h1>Someone has died.<br>You should only have to say it once.</h1>
-    <p>Tell Afterword which banks, insurers and offices need to know. It puts them in a safe order, lists the papers for each, and writes letters that tell each one only what it needs.</p>
-    <p class="actions"><button id="start" type="button">Start</button> <button id="example" type="button" class="plain">Show me an example family</button></p>
-    <p class="small">For families in India. General information, not legal advice. What you type stays in this tab and is gone when you close it.</p>
+    <div class="intro-words">
+      <h1>Someone has died. You should only have to say it once.</h1>
+      <p>Afterword puts everyone who needs to know in a safe order, lists the papers for each, and writes letters that tell each one only what it needs.</p>
+      <p class="small">For families in India. General information, not legal advice. What you type on this page stays in this tab and is gone when you close it.</p>
+    </div>
+    <form id="say">
+      <label for="say-text">Say what they had, in your own words</label>
+      <textarea id="say-text" rows="4" maxlength="2000" aria-describedby="say-note" placeholder="My father died on 20 December. He had a bank account with no nominee, life insurance, PF and a phone in his name."></textarea>
+      <ul id="say-heard" aria-label="Understood so far"></ul>
+      <p id="say-msg" role="status"></p>
+      <p class="actions"><button type="submit">Put it in order</button> <button id="example" type="button" class="plain">Show me an example family</button></p>
+      <p id="say-note" class="small">This box is read on your device, without AI. It does not need anyone's name.</p>
+    </form>
   </section>
 
   <p id="example-note" class="notice" hidden>This is a made-up family. Every name and number is invented. <button id="clear" type="button" class="link">Clear it and start mine</button></p>
 
   <div class="work">
     <section id="tell" aria-labelledby="tell-h">
-      <h2 id="tell-h">Tell it once</h2>
+      <h2 id="tell-h">For the letters</h2>
       <form id="people" autocomplete="off">
         <label>Name of the person who died <input name="personName" maxlength="120"></label>
         <label>Date of death <input name="diedOn" type="date"></label>
@@ -57,8 +66,9 @@
     </section>
 
     <section id="order" aria-labelledby="order-h">
-      <h2 id="order-h">The order</h2>
+      <h2 id="order-h" tabindex="-1">The order</h2>
       <p id="order-sum" role="status"></p>
+      <p class="actions"><button id="print-plan" type="button" class="plain">Print the plan</button> <button id="save-dates" type="button" class="plain" hidden>Save the dates to a calendar</button></p>
       <ol id="steps"></ol>
     </section>
   </div>

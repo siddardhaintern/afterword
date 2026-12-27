@@ -2,6 +2,7 @@
 import { TYPES, papersFor } from "./rules.js";
 
 const DAY = 86400000;
+export const BANK_DAYS = 15;
 
 export function addDays(iso, days) {
   return new Date(Date.parse(`${iso}T00:00:00Z`) + days * DAY).toISOString().slice(0, 10);
@@ -57,6 +58,9 @@ export function buildPlan(theCase, today) {
       id: item.id,
       itemId: item.id,
       type: item.type,
+      label: item.label,
+      // RBI directions, paragraph 31: 15 calendar days from the day the last paper arrives.
+      clock: item.handedIn ? { from: item.handedIn, due: addDays(item.handedIn, BANK_DAYS) } : null,
       title: TITLES[item.type](item),
       needs,
       ...papersFor(item),
@@ -73,6 +77,7 @@ export function buildPlan(theCase, today) {
   for (const step of steps) {
     step.waitingFor = step.needs.filter((n) => !finished.has(n));
     step.state = finished.has(step.id) ? "done" : step.waitingFor.length ? "waiting" : "ready";
+    if (step.clock) step.clock.daysLeft = daysBetween(today, step.clock.due);
     step.daysLeft = step.due && step.state !== "done" ? daysBetween(today, step.due) : null;
   }
   return steps;

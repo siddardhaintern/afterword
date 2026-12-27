@@ -80,6 +80,7 @@
       "get_plan",
       "check_step",
       "mark_step_done",
+      "record_papers_handed_in",
       "papers_for_organisation",
       "who_learns_what",
       "open_draft_letter",
