@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { Trail, found, privacyLine } from "../js/trail.js";
+import { Trail, found, overshared, privacyLine, readable } from "../js/trail.js";
 
 const VALUES = { "your name": "Meera Example", "your phone number": "98765 43210", "the number for Sahyadri Bank": "0142", "the registration number": "" };
 const chat = (content, system = "") => JSON.stringify({ messages: [{ role: "system", content: system }, { role: "user", content }] });
@@ -28,9 +28,17 @@ test("a turn records who asked whom, through a partner site too", () => {
   t.see({ phase: "note", kind: "agent_result", parent: "r", agent: "afterword_guide", text: "It needs Annex I-B." });
   assert.deepEqual(t.turn.steps, [
     { by: "The guide", did: ["read your list"] },
-    { id: "t1", by: "The guide", to: "Sahyadri Bank's own assistant", partner: true, said: "Which papers, without a nominee?", heard: "Annex I-B." },
-    { by: "Sahyadri Bank's own assistant", did: ["read its own published rules"] },
+    { id: "t1", by: "The guide", to: "Sahyadri Bank's own assistant", said: "Which papers, without a nominee?", did: ["read its own published rules"], heard: "Annex I-B.", partner: { overshared: [] } },
   ]);
   assert.equal(t.turn.answer, "It needs Annex I-B.");
   assert.match(privacyLine(t.turn), /^1 request went.*none held/);
+});
+
+test("a request to an organisation is checked for things that are not its business", () => {
+  assert.deepEqual(overshared("No nominee, 5 to 15 lakh. Also Deepam Life.", ["Deepam Life", "Nila Mobile"]), ["how much money is involved", "Deepam Life"]);
+  assert.deepEqual(overshared("Which papers without a nominee?", ["Deepam Life"]), []);
+});
+
+test("formatting marks go, words stay", () => {
+  assert.equal(readable("It is safer to wait: * **Codes:** go to [the phone](https://x.example/a). ### Today * Register"), "It is safer to wait:\n• Codes: go to the phone.\n\nToday\n• Register");
 });

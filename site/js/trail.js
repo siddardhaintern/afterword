@@ -25,6 +25,15 @@ const DID = {
   website_release_letter: "asked you to release a letter",
   website_get_bereavement_rules: "read its own published rules",
 };
+/** Reply text without the chat's formatting marks. The words stay as they were. */
+export const readable = (text) => String(text)
+  .replace(/\[([^\]]+)\]\([^)\s]+\)/g, "$1")
+  .replace(/\s*#{1,6}\s+/g, "\n\n")
+  .replace(/(^|\s)[*-]\s+(?=\S)/g, "\n• ")
+  .replace(/\s+(\d\.)\s+(?=\*\*)/g, "\n$1 ")
+  .replace(/\*\*|`/g, "")
+  .trim();
+const midway = (name) => name.replace(/^The /, "the ");
 const words = (name) => name.replace(/^website_/, "").replaceAll("_", " ");
 export const agentName = (id) => AGENTS[id] ?? AGENTS[Object.keys(AGENTS).find((k) => id?.endsWith(k))] ?? words(id ?? "an assistant");
 
@@ -36,8 +45,9 @@ function request(args) {
 
 /** Folds the runtime's events into turns of {asked, steps, answer, requests, private}. */
 export class Trail {
-  constructor(privateValues = () => ({})) {
+  constructor(privateValues = () => ({}), others = () => []) {
     this.privateValues = privateValues;
+    this.others = others;
     this.turns = [];
     this.spans = new Map();
     this.onChange = () => {};
@@ -55,7 +65,7 @@ export class Trail {
     } else if (ev.kind === "tool" && ev.phase === "start") {
       const by = this.nearestAgent(ev.parent);
       if (ev.tool in DID || ev.toolKind === "website") this.look(by, ev.tool);
-      else this.turn.steps.push({ id: ev.id, by, to: agentName(ev.tool), partner: /_desk$/.test(ev.tool) && ev.tool !== "letter_desk", said: request(ev.args), heard: "" });
+      else this.hand(ev, by);
     } else if (ev.kind === "agent_result") {
       const text = String(ev.text ?? "");
       const step = this.turn.steps.findLast((s) => s.id && s.id === this.toolAbove(ev.parent));
@@ -67,10 +77,20 @@ export class Trail {
     this.onChange();
   }
 
+  hand(ev, by) {
+    const to = agentName(ev.tool);
+    const step = { id: ev.id, by, to, said: request(ev.args), did: [], heard: "" };
+    if (/_desk$/.test(ev.tool) && ev.tool !== "letter_desk") step.partner = { overshared: overshared(step.said, this.others(to)) };
+    this.turn.steps.push(step);
+  }
+
   look(by, tool) {
     const did = DID[tool] ?? words(tool);
+    // What an assistant did after being asked belongs with that request.
+    const asked = this.turn.steps.findLast((s) => s.to === by);
+    if (asked) { if (!asked.did.includes(did)) asked.did.push(did); return; }
     const last = this.turn.steps.at(-1);
-    if (last?.did && last.by === by) { if (!last.did.includes(did)) last.did.push(did); } else this.turn.steps.push({ by, did: [did] });
+    if (last?.by === by && !last.to) { if (!last.did.includes(did)) last.did.push(did); } else this.turn.steps.push({ by, did: [did] });
   }
 
   /** Climb from a span to the nearest assistant. A partner site's assistants all count as that site. */
@@ -95,6 +115,14 @@ export class Trail {
     for (const label of found(body, this.privateValues())) if (!this.turn.private.includes(label)) this.turn.private.push(label);
     this.onChange();
   }
+}
+
+/** What a request to another organisation gives away beyond its own business. */
+export function overshared(said, others = []) {
+  return [
+    ...(/₹|\brs\.?\s*\d|\brupees?\b|\blakhs?\b|\bcrores?\b|\d_lakh/i.test(said) ? ["how much money is involved"] : []),
+    ...others.filter((o) => said.toLowerCase().includes(o.toLowerCase())),
+  ];
 }
 
 const flat = (s) => String(s).toLowerCase().replace(/[\s\-–/().]+/g, "");
@@ -122,7 +150,7 @@ export function privacyLine({ requests, private: seen }, recorded = false) {
   if (!requests) return "";
   const sent = `${requests} ${requests === 1 ? "request" : "requests"} went to the AI provider.`;
   return seen.length
-    ? `${sent} At least one held: ${seen.join(", ")}. The form does not send these, so they were probably typed into the chat.`
+    ? `${sent} At least one held: ${seen.join(", ")}. The page does not send these, so they were probably typed into the chat.`
     : `${sent} ${recorded ? "The page checked each one" : "This page checked each one"}: none held a name, phone number, account number or registration number from the form.`;
 }
 
@@ -133,18 +161,23 @@ const el = (tag, props = {}, ...children) => {
 };
 
 function drawStep(step) {
-  if (step.did) return el("li", { className: "did" }, el("strong", { textContent: step.by }), ` ${step.did.join(", then ")}.`);
+  if (!step.to) return el("li", { className: "did" }, el("strong", { textContent: step.by }), ` ${step.did.join(", then ")}.`);
   const li = el("li", { className: step.partner ? "handoff partner" : "handoff" },
-    el("p", { className: "route" }, el("strong", { textContent: step.by }), " asked ", el("strong", { textContent: step.to })),
+    el("p", { className: "route" }, el("strong", { textContent: step.by }), " asked ", el("strong", { textContent: midway(step.to) })),
     el("blockquote", { textContent: step.said }));
-  if (step.heard) li.append(el("details", {}, el("summary", { textContent: "What came back" }), el("p", { textContent: step.heard })));
+  if (step.partner) {
+    const extra = step.partner.overshared;
+    li.append(el("p", { className: extra.length ? "kept bad" : "kept", textContent: extra.length ? `This request also gave away: ${extra.join(", ")}.` : "It was not told how much money is involved, or which other organisations there are." }));
+  }
+  if (step.did.length) li.append(el("p", { className: "route", textContent: `It ${step.did.join(", then ")}.` }));
+  if (step.heard) li.append(el("details", {}, el("summary", { textContent: "What came back" }), el("p", { textContent: readable(step.heard) })));
   return li;
 }
 
 /** The rows for one turn, in order, ready to be shown at once or one by one. */
 export function drawTurn(turn, recorded = false) {
   const rows = [el("li", { className: "asked" }, el("p", { className: "route" }, el("strong", { textContent: recorded ? "The family asked" : "You asked" })), el("p", { textContent: turn.asked })), ...turn.steps.map(drawStep)];
-  if (turn.answer) rows.push(el("li", { className: "answer" }, el("p", { className: "route" }, el("strong", { textContent: "The guide answered" })), el("p", { textContent: turn.answer })));
+  if (turn.answer) rows.push(el("li", { className: "answer" }, el("p", { className: "route" }, el("strong", { textContent: "The guide answered" })), el("p", { textContent: readable(turn.answer) })));
   const line = privacyLine(turn, recorded);
   if (line) rows.push(el("li", { className: turn.private.length ? "privacy bad" : "privacy", textContent: line }));
   return rows;

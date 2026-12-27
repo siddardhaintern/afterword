@@ -76,7 +76,7 @@ export class App {
   }
 
   watchAssistant() {
-    this.trail = new Trail(() => this.privateValues());
+    this.trail = new Trail(() => this.privateValues(), (to) => this.file.data.items.map((i) => i.label).filter((label) => !to.startsWith(label)));
     this.trail.onChange = () => {
       $("#trail").hidden = false;
       $("#trail-rows").replaceChildren(...drawTurn(this.trail.turn));

@@ -37,6 +37,13 @@
   <p id="example-note" class="notice" hidden>This is a made-up family. Every name and number is invented. <button id="clear" type="button" class="link">Clear it and start mine</button></p>
 
   <div class="work">
+    <section id="order" aria-labelledby="order-h">
+      <h2 id="order-h" tabindex="-1">The order</h2>
+      <p id="order-sum" role="status"></p>
+      <p class="actions"><button id="print-plan" type="button" class="plain">Print the plan</button> <button id="save-dates" type="button" class="plain" hidden>Save the dates to a calendar</button></p>
+      <ol id="steps"></ol>
+    </section>
+
     <section id="tell" aria-labelledby="tell-h">
       <h2 id="tell-h">For the letters</h2>
       <form id="people" autocomplete="off">
@@ -63,13 +70,6 @@
         <p id="add-msg" class="error" role="alert"></p>
         <button type="submit">Add to the list</button>
       </form>
-    </section>
-
-    <section id="order" aria-labelledby="order-h">
-      <h2 id="order-h" tabindex="-1">The order</h2>
-      <p id="order-sum" role="status"></p>
-      <p class="actions"><button id="print-plan" type="button" class="plain">Print the plan</button> <button id="save-dates" type="button" class="plain" hidden>Save the dates to a calendar</button></p>
-      <ol id="steps"></ol>
     </section>
   </div>
 
