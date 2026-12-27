@@ -29,6 +29,7 @@ export const NOMINEE = ["yes", "no", "unsure"];
 export const AMOUNT = ["under_5_lakh", "5_to_15_lakh", "over_15_lakh", "unsure"];
 
 const DEATH_CERT = "Death certificate";
+const HEIRS = ["Indemnity bond, Annex I-C, signed by the claimants", "No-objection letter, Annex I-D, from heirs who are not claiming", "Legal heir certificate, or a declaration, Annex I-E, by someone who knows the family"];
 
 // RBI directions, paragraphs 7(h), 9, 10, 29, 31 and 33.
 const BANK_TIMING = "When you hand in the last paper, ask for a written confirmation that the bank has everything (paragraph 29). The bank must then settle within 15 calendar days (paragraph 31). If the bank causes a delay, it must give you the reasons and pay interest of at least the Bank Rate plus 4% a year (paragraph 33).";
@@ -51,13 +52,13 @@ function bankPapers(item) {
   const below = item.amount === "under_5_lakh" || (item.amount === "5_to_15_lakh" && !item.cooperative);
   if (item.amount === "unsure" || !item.amount) {
     return {
-      papers: base,
-      note: `Ask for the total balance with interest. Below ${limit} the simpler procedure applies; above it the bank can ask for more.`,
+      papers: [...base, ...HEIRS],
+      note: `This is the list up to ${limit}, with no will and no dispute (paragraph 10a). Ask for the total balance with interest: above that limit the bank can ask for a succession certificate or a surety.`,
     };
   }
   if (below) {
     return {
-      papers: [...base, "Indemnity bond, Annex I-C, signed by the claimants", "No-objection letter, Annex I-D, from heirs who are not claiming", "Legal heir certificate, or a declaration, Annex I-E, by someone who knows the family"],
+      papers: [...base, ...HEIRS],
       note: `Below the ${limit} limit, the bank may not ask for a third person to stand surety (paragraph 10a). This assumes no will and no dispute.`,
     };
   }

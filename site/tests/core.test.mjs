@@ -275,3 +275,9 @@ test("an assistant is told what the letter really says, without the values", () 
   assert.ok(facts.leftOutBecauseTheyDoNotNeedIt.includes("Whether there is a nominee"));
   assert.doesNotMatch(JSON.stringify(facts), /Raghav|Meera|0142/);
 });
+
+test("no nominee and an unknown amount still lists the heirs' papers", () => {
+  const { papers, note } = papersFor({ type: "bank", nominee: "no", amount: "unsure" });
+  assert.match(papers.join(), /I-B.*I-C.*I-D.*I-E/);
+  assert.match(note, /15 lakh/);
+});
