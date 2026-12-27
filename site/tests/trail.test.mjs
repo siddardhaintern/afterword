@@ -1,5 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { guardPartners } from "../js/partner-gate.js";
+import { parseExternalAgent } from "../runtime/kernel.js";
+import { consumeRemoteBudget, releaseRemoteBudget } from "../runtime/runner.js";
 import { Trail, found, overshared, privacyLine, readable } from "../js/trail.js";
 
 const VALUES = { "your name": "Meera Example", "your phone number": "98765 43210", "the number for Sahyadri Bank": "0142", "the registration number": "" };
@@ -45,4 +48,21 @@ test("formatting marks go, words stay", () => {
 
 test("the page's check refuses a request that carries a name or number", () => {
   assert.deepEqual(overshared("Claim for Meera Example, account 0142", [], VALUES), ["your name", "the number for Sahyadri Bank"]);
+});
+
+test("a stopped partner request is never sent, and may be asked again without the extra", async () => {
+  const url = "https://siddardhaintern.github.io/afterword/desks/bank/sahyadri_bank_desk";
+  const parsed = parseExternalAgent(url, "https://siddardhaintern.github.io/afterword/");
+  const key = `${parsed.origin}::${parsed.agentName}`;
+  const sent = [];
+  const engine = { resolveRemote: async () => ({ network: { name: "sahyadri_bank_desk" }, func: () => ({}), invoke: async (r) => { sent.push(r.user_message.text); return "ok"; } }) };
+  guardPartners(engine, { releaseRemoteBudget, ask: (check) => { if (overshared(check.text).length) check.refusal = "Not sent."; } });
+  const composition = { remoteCalls: 0, peerCalls: new Map(), maxRemoteCalls: 4, maxCallsPerPeer: 1, deadline: Date.now() + 60_000 };
+  const call = async (text) => {
+    assert.equal(consumeRemoteBudget(composition, key), null, "the partner may still be asked");
+    return (await engine.resolveRemote()).invoke({ user_message: { text } }, { composition });
+  };
+  await assert.rejects(call("No nominee, 12 lakh"), /Not sent/);
+  assert.equal(await call("No nominee"), "ok");
+  assert.deepEqual(sent, ["No nominee"]);
 });
