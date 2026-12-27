@@ -3,7 +3,7 @@ import { onlyWhatTheyNeed } from "./disclosure.js";
 import { longDate } from "./plan.js";
 import { TYPES } from "./rules.js";
 
-const ASK = {
+export const ASK = {
   bank: (i) => [
     "Please stop standing instructions and cards on the account, and tell me in writing:",
     "1. whether a nominee or survivor is registered;",

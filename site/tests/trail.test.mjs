@@ -42,3 +42,7 @@ test("a request to an organisation is checked for things that are not its busine
 test("formatting marks go, words stay", () => {
   assert.equal(readable("It is safer to wait: * **Codes:** go to [the phone](https://x.example/a). ### Today * Register"), "It is safer to wait:\n• Codes: go to the phone.\n\nToday\n• Register");
 });
+
+test("the page's check refuses a request that carries a name or number", () => {
+  assert.deepEqual(overshared("Claim for Meera Example, account 0142", [], VALUES), ["your name", "the number for Sahyadri Bank"]);
+});

@@ -42,6 +42,7 @@ export class AssistantMount {
       });
       watchStatus(document.querySelector("#ns-msgs"));
       AssistantMount.engine = booted.engine;
+      AssistantMount.guardPartners(booted.engine);
       booted.engine.trace.addEventListener("event", (message) => AssistantMount.tell("assistant-event", message.detail));
       AssistantMount.defaultReview = booted.engine.onActionConfirm;
       booted.engine.onActionConfirm = AssistantMount.review;
@@ -68,6 +69,27 @@ export class AssistantMount {
    */
   static tell(name, detail) {
     document.dispatchEvent(new CustomEvent(name, { detail }));
+  }
+
+  /**
+   * Let the page read each request to a partner site before it leaves, and stop it. The
+   * rule runs here, in code, so it holds even when the model ignores its instructions.
+   * The assistant is told why, and can ask again with less.
+   */
+  static guardPartners(engine) {
+    const resolve = engine.resolveRemote.bind(engine);
+    engine.resolveRemote = async (...args) => {
+      const session = await resolve(...args);
+      return {
+        func: () => session.func(),
+        invoke: (request, options) => {
+          const check = { network: session.network.name, text: request.user_message.text, refusal: "" };
+          AssistantMount.tell("assistant-asks-partner", check);
+          if (check.refusal) throw new Error(check.refusal);
+          return session.invoke(request, options);
+        },
+      };
+    };
   }
 
   /**

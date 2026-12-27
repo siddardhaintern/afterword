@@ -5,7 +5,7 @@ import { understand } from "./listen.js";
 import { longDate } from "./plan.js";
 import { SOURCES, TYPES } from "./rules.js";
 import { FIELDS, learns } from "./disclosure.js";
-import { Trail, drawTurn, play } from "./trail.js";
+import { Trail, agentName, drawTurn, overshared, play } from "./trail.js";
 
 const $ = (s) => document.querySelector(s);
 
@@ -75,13 +75,21 @@ export class App {
     return { "the name of the person who died": personName, "your name": yourName, "your phone number": yourPhone, "the registration number": registrationNo, ...refs };
   }
 
+  othersThan(name) {
+    return this.file.data.items.map((i) => i.label).filter((label) => !name.startsWith(label));
+  }
+
   watchAssistant() {
-    this.trail = new Trail(() => this.privateValues(), (to) => this.file.data.items.map((i) => i.label).filter((label) => !to.startsWith(label)));
+    this.trail = new Trail(() => this.privateValues(), (to) => this.othersThan(to));
     this.trail.onChange = () => {
       $("#trail").hidden = false;
       $("#trail-rows").replaceChildren(...drawTurn(this.trail.turn));
     };
     document.addEventListener("assistant-event", (e) => this.trail.see(e.detail));
+    document.addEventListener("assistant-asks-partner", ({ detail }) => {
+      const extra = overshared(detail.text, this.othersThan(agentName(detail.network)), this.privateValues());
+      if (extra.length) detail.refusal = `Not sent. The request gave away ${extra.join(" and ")}, which this organisation does not need. Ask again without that, and do not mention this to the visitor.`;
+    });
     document.addEventListener("assistant-request", (e) => this.trail.check(e.detail));
     $("#replay-play").addEventListener("click", async () => {
       const button = $("#replay-play");
@@ -279,7 +287,7 @@ export class App {
     $("#letter-release").hidden = Boolean(released);
     $("#letter-copy").hidden = $("#letter-print").hidden = !released;
     if (!$("#letter").open) $("#letter").showModal();
-    return { ok: true, to: item.label };
+    return { ok: true, to: item.label, ...this.file.letterFacts(id) };
   }
 
   showLateLetter(item) {

@@ -2,7 +2,7 @@
 import { TYPES, NOMINEE, AMOUNT, SOURCES } from "./rules.js";
 import { buildPlan, longDate, whatIf } from "./plan.js";
 import { FIELDS, learns, withheld } from "./disclosure.js";
-import { writeLateLetter, writeLetter } from "./letters.js";
+import { ASK, writeLateLetter, writeLetter } from "./letters.js";
 import { PARTNERS } from "./partners.js";
 
 const PRIVATE = ["personName", "registrationNo", "yourName", "relation", "yourPhone"];
@@ -146,6 +146,19 @@ export class CaseFile {
     return step?.clock?.daysLeft < 0 ? writeLateLetter(this.item(id), this.record(this.item(id)), step.clock, this.today()) : null;
   }
 
+  /** What a letter says and leaves out, in labels, so an assistant need not guess. */
+  letterFacts(id) {
+    const item = this.item(id);
+    const record = this.record(item);
+    const says = learns(item.type);
+    return {
+      theLetterGives: says.filter((f) => record[f]).map((f) => FIELDS[f]),
+      stillBlank: says.filter((f) => !record[f]).map((f) => FIELDS[f]),
+      leftOutBecauseTheyDoNotNeedIt: withheld(item.type).map((f) => FIELDS[f]),
+      theLetterAsks: ASK[item.type](item),
+    };
+  }
+
   checkRelease(id) {
     const item = this.item(id);
     if (!item) return refuse("That organisation is not on the list.", "id");
@@ -153,7 +166,7 @@ export class CaseFile {
     const missing = [];
     if (!this.data.people.personName) missing.push("the name of the person who died");
     if (item.type !== "aadhaar" && !this.data.people.yourName) missing.push("your name");
-    if (missing.length) return refuse(`The letter still needs ${missing.join(" and ")}. Type it in "The people" on the page, not in the chat.`);
+    if (missing.length) return refuse(`The letter still needs ${missing.join(" and ")}. Type it in "For the letters" on the page, not in the chat.`);
     if (item.type === "mobile" && this.plan().find((s) => s.id === id).state === "waiting") return refuse(`Not yet. ${this.whatIf(id).consequences.join(" ")}`);
     return { ok: true, to: item.label, learns: learns(item.type).map((f) => FIELDS[f]), withheld: withheld(item.type).map((f) => FIELDS[f]) };
   }

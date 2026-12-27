@@ -80,7 +80,7 @@ export class Trail {
   hand(ev, by) {
     const to = agentName(ev.tool);
     const step = { id: ev.id, by, to, said: request(ev.args), did: [], heard: "" };
-    if (/_desk$/.test(ev.tool) && ev.tool !== "letter_desk") step.partner = { overshared: overshared(step.said, this.others(to)) };
+    if (/_desk$/.test(ev.tool) && ev.tool !== "letter_desk") step.partner = { overshared: overshared(step.said, this.others(to), this.privateValues()) };
     this.turn.steps.push(step);
   }
 
@@ -118,10 +118,11 @@ export class Trail {
 }
 
 /** What a request to another organisation gives away beyond its own business. */
-export function overshared(said, others = []) {
+export function overshared(said, others = [], values = {}) {
   return [
     ...(/₹|\brs\.?\s*\d|\brupees?\b|\blakhs?\b|\bcrores?\b|\d_lakh/i.test(said) ? ["how much money is involved"] : []),
     ...others.filter((o) => said.toLowerCase().includes(o.toLowerCase())),
+    ...found(said, values),
   ];
 }
 
@@ -167,7 +168,7 @@ function drawStep(step) {
     el("blockquote", { textContent: step.said }));
   if (step.partner) {
     const extra = step.partner.overshared;
-    li.append(el("p", { className: extra.length ? "kept bad" : "kept", textContent: extra.length ? `This request also gave away: ${extra.join(", ")}.` : "It was not told how much money is involved, or which other organisations there are." }));
+    li.append(el("p", { className: extra.length ? "kept bad" : "kept", textContent: extra.length ? `Stopped by this page, not sent. It gave away ${extra.join(" and ")}.` : "It was not told how much money is involved, or which other organisations there are." }));
   }
   if (step.did.length) li.append(el("p", { className: "route", textContent: `It ${step.did.join(", then ")}.` }));
   if (step.heard) li.append(el("details", {}, el("summary", { textContent: "What came back" }), el("p", { textContent: readable(step.heard) })));

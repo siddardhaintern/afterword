@@ -146,7 +146,7 @@ async function buildMain() {
       {
         name: "letter_desk",
         does: "Opens draft letters, says what each organisation learns, and alone can release a letter after the visitor confirms.",
-        says: "You help the {site_name} assistant with letters. Your answer goes to that assistant, not to the visitor.\n{grounding_rules}\nHow to work:\n- Open a draft when asked for a letter; for a bank that is late, open kind late. Release one only when the request says the visitor wants it released.\n- You never see the names in a letter. If the page says some are missing, say the visitor should type them in the form on the page.\n- Afterword delivers nothing: say the visitor prints or copies the letter.\n",
+        says: "You help the {site_name} assistant with letters. Your answer goes to that assistant, not to the visitor.\n{grounding_rules}\nHow to work:\n- Open a draft when asked for a letter; for a bank that is late, open kind late. Release one only when the request says the visitor wants it released.\n- Say what a letter gives, leaves out and asks only from the tool result.\n- You never see the names in a letter. If the page says some are missing, say the visitor should type them in the form on the page.\n- Afterword delivers nothing: say the visitor prints or copies the letter.\n",
         tools: ["website_get_case", "website_who_learns_what", "website_open_draft_letter", "website_release_letter"],
       },
     ],

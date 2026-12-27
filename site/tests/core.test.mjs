@@ -266,3 +266,12 @@ test("the calendar holds the dates and nothing private", () => {
   assert.doesNotMatch(text, /Raghav|Meera|0142|00000 /);
   assert.ok(text.split("\r\n").every((l) => Buffer.byteLength(l) <= 75));
 });
+
+test("an assistant is told what the letter really says, without the values", () => {
+  const c = example();
+  const facts = c.letterFacts(byType(c, "bank").id);
+  assert.ok(facts.theLetterGives.includes("Their own account or policy number"));
+  assert.ok(facts.stillBlank.includes("Death registration number"));
+  assert.ok(facts.leftOutBecauseTheyDoNotNeedIt.includes("Whether there is a nominee"));
+  assert.doesNotMatch(JSON.stringify(facts), /Raghav|Meera|0142/);
+});
