@@ -146,7 +146,7 @@ export class CaseFile {
   forAgents() {
     return {
       today: this.today(),
-      dateOfDeath: this.data.diedOn ? longDate(this.data.diedOn) : "not given yet",
+      dateOfDeath: this.data.diedOn ? longDate(this.data.diedOn) : "Not given yet. Registering is free within 21 days of the death, so ask the visitor for the exact date.",
       filledInOnPage: Object.fromEntries(PRIVATE.map((k) => [FIELDS[k], Boolean(this.data.people[k])])),
       organisations: this.data.items.map((i) => this.publicItem(i)),
       lettersReleased: this.data.ledger.map(({ itemId, to, on }) => ({ id: itemId, to, on })),

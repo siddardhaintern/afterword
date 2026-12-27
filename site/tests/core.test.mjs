@@ -5,7 +5,9 @@ import { papersFor } from "../js/rules.js";
 import { needToKnow } from "../need-to-know/need-to-know.js";
 import { leaks, learns, onlyWhatTheyNeed, withheld } from "../js/disclosure.js";
 import { addDays } from "../js/plan.js";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { stripTypeScriptTypes } from "node:module";
+import { fileURLToPath } from "node:url";
 import { plainStatus } from "../js/status-words.js";
 import { steadyFetch } from "../js/steady-model.js";
 
@@ -191,7 +193,7 @@ test("agents get dates in words, the bank's time limit, and what to do about a s
   assert.match(bank.timing, /15 calendar days.*plus 4% a year/);
   assert.doesNotMatch(JSON.stringify(c.planForAgents()), /"due":"\d{4}-/);
   assert.match(c.markDone(byType(c, "mobile").id).ifAlreadyDone, /I have already done it/);
-  assert.equal(make().forAgents().dateOfDeath, "not given yet");
+  assert.match(make().forAgents().dateOfDeath, /^Not given yet/);
 });
 
 test("the waiting line uses plain words", () => {
@@ -208,5 +210,16 @@ test("every file a page's script imports exists", () => {
     for (const [, path] of readFileSync(new URL(page, root), "utf8").matchAll(/(?:from |import\()"(\.[^"]+)"/g)) {
       assert.ok(existsSync(new URL(path, new URL(page, root))), `${page} imports ${path}`);
     }
+  }
+});
+
+test("every script of ours can be read by a browser", () => {
+  const root = fileURLToPath(new URL("../", import.meta.url));
+  const files = readdirSync(root, { recursive: true }).map(String).filter((f) => f.endsWith(".js") && !/runtime|tests/.test(f));
+  assert.ok(files.length > 10);
+  // An import of an empty module after the text makes Node read it as a module.
+  for (const file of files) {
+    const text = readFileSync(`${root}/${file}`, "utf8");
+    assert.doesNotThrow(() => stripTypeScriptTypes(text), file);
   }
 });

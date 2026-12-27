@@ -19,8 +19,8 @@ const ACTIONS = [
   },
   {
     name: "set_date_of_death", effect: "write",
-    inputSchema: object({ date: { type: "string", format: "date", description: "YYYY-MM-DD. "Yesterday" or "last Sunday" is one day, so work it out from today in website_get_case. "Last week" is not one day, so do not guess." } }, ["date"]),
-    description: "Set the date of death on the page. Call it only when the visitor names one exact day. After "last week" or "recently", leave it unset.",
+    inputSchema: object({ date: { type: "string", format: "date", description: 'YYYY-MM-DD. "Yesterday" or "last Sunday" is one day, so work it out from today in website_get_case. "Last week" is not one day, so do not guess.' } }, ["date"]),
+    description: 'Set the date of death on the page. Call it only when the visitor names one exact day. After "last week" or "recently", leave it unset.',
     execute: ({ date }) => file().setDate(date),
   },
   {
