@@ -194,6 +194,8 @@ test("agents get dates in words, the bank's time limit, and what to do about a s
   assert.doesNotMatch(JSON.stringify(c.planForAgents()), /"due":"\d{4}-/);
   assert.match(c.markDone(byType(c, "mobile").id).ifAlreadyDone, /I have already done it/);
   assert.match(make().forAgents().dateOfDeath, /^Not given yet/);
+  assert.match(c.checkForAgents(byType(c, "mobile").id).ifAlreadyDone, /can cause a problem.*in person/);
+  assert.equal(c.checkForAgents("register").ifAlreadyDone, undefined);
 });
 
 test("the waiting line uses plain words", () => {

@@ -42,8 +42,8 @@ const ACTIONS = [
   },
   {
     name: "check_step", effect: "read", inputSchema: object({ stepId: STEP }, ["stepId"]),
-    description: "Find out what would go wrong if one step were done now. Changes nothing. Call it when the visitor asks whether they can do, close or cancel something.",
-    execute: ({ stepId }) => file().whatIf(stepId),
+    description: "Find out what would go wrong if one step were done now, and what to do if it was already done. Changes nothing. Call it when the visitor asks whether they can do, close or cancel something, or says they already have.",
+    execute: ({ stepId }) => file().checkForAgents(stepId),
   },
   {
     name: "mark_step_done", effect: "write", inputSchema: object({ stepId: STEP }, ["stepId"]),

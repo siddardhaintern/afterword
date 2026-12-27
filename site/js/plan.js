@@ -78,6 +78,12 @@ export function buildPlan(theCase, today) {
   return steps;
 }
 
+// What a family can still do when a step was taken too early. Afterword's advice.
+const RECOVER = {
+  mobile: "Ask the phone company today whether the closure can be undone. Until then, make the open claims in person at a branch or office, and tell each one that the old number no longer works, so that no code goes to it.",
+  aadhaar: "Tell each organisation with an open claim that the Aadhaar has been reported, and ask which other identity proof it accepts.",
+};
+
 /** Say what goes wrong if this step is done now. Changes nothing. */
 export function whatIf(theCase, stepId, today) {
   const steps = buildPlan(theCase, today);
@@ -96,7 +102,7 @@ export function whatIf(theCase, stepId, today) {
   } else {
     consequences = open.map((s) => `"${s.title}" has to come first.`);
   }
-  return { ok: true, step: step.title, safe: false, consequences };
+  return { ok: true, step: step.title, safe: false, consequences, recover: RECOVER[step.type] };
 }
 
 // 2026-12-21 becomes "21 December 2026".

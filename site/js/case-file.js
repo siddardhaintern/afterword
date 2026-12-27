@@ -95,7 +95,7 @@ export class CaseFile {
     const step = this.plan().find((s) => s.id === stepId);
     if (!step) return refuse("That step is not in the plan.", "stepId");
     if (step.state === "done") return { ok: true, step: step.title };
-    if (step.state === "waiting" && !override) return { ...refuse(`Not yet. ${this.whatIf(stepId).consequences.join(" ")}`), ifAlreadyDone: `If this has really happened, only the visitor can record it: at "${step.title}" on the page, press "What if I do this now?", then "I have already done it".` };
+    if (step.state === "waiting" && !override) return { ...refuse(`Not yet. ${this.whatIf(stepId).consequences.join(" ")}`), ifAlreadyDone: `${this.whatIf(stepId).recover || ""} If this has really happened, only the visitor can record it: at "${step.title}" on the page, press "What if I do this now?", then "I have already done it".` };
     this.data.done.push(stepId);
     this.changed();
     return { ok: true, step: step.title };
@@ -142,6 +142,12 @@ export class CaseFile {
     return { id: item.id, type: item.type, label: item.label, nominee: item.nominee, amount: item.amount, cooperative: item.cooperative, numberGiven: Boolean(item.ref) };
   }
 
+  /** What an agent is told about doing a step now, or having done it already. */
+  checkForAgents(stepId) {
+    const { recover, ...check } = this.whatIf(stepId);
+    return recover ? { ...check, ifNotDoneYet: "It is safer to wait.", ifAlreadyDone: `This can cause a problem while claims are open. ${recover}` } : check;
+  }
+
   /** The case as agents see it: no names, phone numbers or account numbers. */
   forAgents() {
     return {
@@ -151,6 +157,7 @@ export class CaseFile {
       organisations: this.data.items.map((i) => this.publicItem(i)),
       lettersReleased: this.data.ledger.map(({ itemId, to, on }) => ({ id: itemId, to, on })),
       samplePartners: PARTNERS,
+      condolenceInHindi: "यह सुनकर बहुत दुख हुआ। इस कठिन समय में हम आपके साथ हैं।",
       privacy: "Names, phone numbers and account numbers are held on the page and are never shown to you.",
     };
   }

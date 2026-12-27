@@ -123,7 +123,8 @@ export class App {
     if (s.state === "waiting") actions.append(this.button("What if I do this now?", `if-${s.id}`, () => { this.asked.has(s.id) ? this.asked.delete(s.id) : this.asked.add(s.id); this.draw(); }, "plain"));
     if (s.itemId) actions.append(this.button("See the letter", `letter-${s.id}`, () => this.showLetter(s.itemId), "plain"));
     if (s.state === "waiting" && this.asked.has(s.id)) {
-      li.append(el("div", { className: "what-if" }, el("strong", { textContent: "If you do this now:" }), el("ul", {}, ...this.file.whatIf(s.id).consequences.map((c) => el("li", { textContent: c }))), this.button("I have already done it", `do-${s.id}`, () => this.file.markDone(s.id, { override: true }))));
+      const what = this.file.whatIf(s.id);
+      li.append(el("div", { className: "what-if" }, el("strong", { textContent: "If you do this now:" }), el("ul", {}, ...what.consequences.map((c) => el("li", { textContent: c }))), what.recover ? el("p", { textContent: `Already done? ${what.recover}` }) : "", this.button("I have already done it", `do-${s.id}`, () => this.file.markDone(s.id, { override: true }))));
     }
     li.append(actions);
     return li;
