@@ -3,6 +3,7 @@
 // The page needs the mount markup from assistant-section.html.
 import { App } from "./js/page.js";
 import { steadyFetch } from "./js/steady-model.js";
+import { watchStatus } from "./js/status-words.js";
 
 /**
  * Boots the browser runtime in the page's assistant section.
@@ -47,6 +48,7 @@ export class AssistantMount {
         originUrl: siteBase,
         sandboxWorkerUrl: new URL("runtime/sandbox-worker.js", siteBase).href,
       });
+      watchStatus(document.querySelector("#ns-msgs"));
       AssistantMount.engine = booted.engine;
       AssistantMount.defaultReview = booted.engine.onActionConfirm;
       booted.engine.onActionConfirm = AssistantMount.review;

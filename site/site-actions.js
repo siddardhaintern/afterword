@@ -19,8 +19,8 @@ const ACTIONS = [
   },
   {
     name: "set_date_of_death", effect: "write",
-    inputSchema: object({ date: { type: "string", format: "date", description: "YYYY-MM-DD. Work out words such as yesterday from today in website_get_case." } }, ["date"]),
-    description: "Set the date of death on the page. Call it only when the visitor gives the date.",
+    inputSchema: object({ date: { type: "string", format: "date", description: "YYYY-MM-DD. "Yesterday" or "last Sunday" is one day, so work it out from today in website_get_case. "Last week" is not one day, so do not guess." } }, ["date"]),
+    description: "Set the date of death on the page. Call it only when the visitor names one exact day. After "last week" or "recently", leave it unset.",
     execute: ({ date }) => file().setDate(date),
   },
   {
@@ -37,7 +37,7 @@ const ACTIONS = [
   },
   {
     name: "get_plan", effect: "read", inputSchema: object(),
-    description: "Read every step in order: state, what it waits for, papers to take, deadline, and whether it is a published procedure or only Afterword's advice, with the source link. Call it before answering about order, papers or deadlines.",
+    description: "Read every step in order: state, what it waits for, papers to take, deadline, how long the office may take, what happens if it is late, and whether it is a published procedure or only Afterword's advice, with the source link. Call it before answering about order, papers, deadlines, waiting times or delays.",
     execute: () => ({ steps: file().planForAgents() }),
   },
   {
@@ -47,7 +47,7 @@ const ACTIONS = [
   },
   {
     name: "mark_step_done", effect: "write", inputSchema: object({ stepId: STEP }, ["stepId"]),
-    description: "Mark a step as done. Call it only when the visitor says they have done it. Refused when earlier steps are open; then give the reason.",
+    description: "Mark a step as done. Call it only when the visitor says they have done it. Refused when earlier steps are open; then give the reason and the ifAlreadyDone text.",
     execute: ({ stepId }) => file().markDone(stepId),
   },
   {

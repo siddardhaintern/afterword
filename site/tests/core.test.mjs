@@ -5,6 +5,8 @@ import { papersFor } from "../js/rules.js";
 import { needToKnow } from "../need-to-know/need-to-know.js";
 import { leaks, learns, onlyWhatTheyNeed, withheld } from "../js/disclosure.js";
 import { addDays } from "../js/plan.js";
+import { existsSync, readFileSync } from "node:fs";
+import { plainStatus } from "../js/status-words.js";
 import { steadyFetch } from "../js/steady-model.js";
 
 const make = () => new CaseFile({ now: () => new Date(2027, 0, 5, 2, 0) });
@@ -181,4 +183,30 @@ test("a wrong key is not retried, and other providers keep their model", async (
   };
   assert.deepEqual(await run(GOOGLE, 401), ["m"]);
   assert.deepEqual(await run("https://api.otari.ai/api/v1/chat/completions", 503), ["m", "m"]);
+});
+
+test("agents get dates in words, the bank's time limit, and what to do about a step already taken", () => {
+  const c = example();
+  const bank = c.planForAgents().find((s) => /Sahyadri/.test(s.title));
+  assert.match(bank.timing, /15 calendar days.*plus 4% a year/);
+  assert.doesNotMatch(JSON.stringify(c.planForAgents()), /"due":"\d{4}-/);
+  assert.match(c.markDone(byType(c, "mobile").id).ifAlreadyDone, /I have already done it/);
+  assert.equal(make().forAgents().dateOfDeath, "not given yet");
+});
+
+test("the waiting line uses plain words", () => {
+  assert.equal(plainStatus("Afterword Desks Bank Sahyadri Bank Desk finished; reviewing the result…"), "Asking Sahyadri Bank's assistant…");
+  assert.equal(plainStatus("Sequence Keeper is working…"), "Checking the safe order…");
+  assert.equal(plainStatus("Planning your request…"), "Planning your request…");
+});
+
+test("every file a page's script imports exists", () => {
+  const root = new URL("../", import.meta.url);
+  const pages = ["site.js", "site-actions.js", ...["bank", "insurer", "phone"].flatMap((d) => [`desks/${d}/site.js`, `desks/${d}/site-actions.js`])].filter((p) => existsSync(new URL(p, root)));
+  assert.ok(pages.length >= 2);
+  for (const page of pages) {
+    for (const [, path] of readFileSync(new URL(page, root), "utf8").matchAll(/(?:from |import\()"(\.[^"]+)"/g)) {
+      assert.ok(existsSync(new URL(path, new URL(page, root))), `${page} imports ${path}`);
+    }
+  }
 });

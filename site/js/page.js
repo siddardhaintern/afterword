@@ -113,6 +113,7 @@ export class App {
       if (s.why) li.append(el("p", { className: "why", textContent: s.why }));
       if (s.papers.length) li.append(el("p", { textContent: "Take with you:" }), el("ul", {}, ...s.papers.map((p) => el("li", { textContent: p }))));
       li.append(el("p", { textContent: s.note }));
+      if (s.timing) li.append(el("p", { textContent: s.timing }));
       if (s.source) li.append(el("p", { className: "small" }, "Source: ", el("a", { href: SOURCES[s.source].url, target: "_blank", rel: "noopener", textContent: SOURCES[s.source].label })));
       if (s.kind === "advice" && s.type) li.append(el("p", { className: "small", textContent: "The timing is our advice, not a legal rule." }));
     }

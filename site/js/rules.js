@@ -30,7 +30,9 @@ export const AMOUNT = ["under_5_lakh", "5_to_15_lakh", "over_15_lakh", "unsure"]
 
 const DEATH_CERT = "Death certificate";
 
-// RBI directions, paragraphs 7(h), 9 and 10.
+// RBI directions, paragraphs 7(h), 9, 10, 31 and 33.
+const BANK_TIMING = "The bank must settle within 15 calendar days of receiving every paper (paragraph 31). If the bank causes a delay, it must give you the reasons and pay interest of at least the Bank Rate plus 4% a year (paragraph 33).";
+
 function bankPapers(item) {
   if (item.nominee === "yes") {
     return {
@@ -68,7 +70,7 @@ function bankPapers(item) {
 export function papersFor(item) {
   switch (item.type) {
     case "bank":
-      return { ...bankPapers(item), source: "rbi" };
+      return { ...bankPapers(item), timing: BANK_TIMING, source: "rbi" };
     case "insurance":
       return { papers: [DEATH_CERT, "Policy document", "The insurer's claim form", "The nominee's identity and bank proof"], note: "Insurers differ. Ask yours for its exact list.", source: null };
     case "epf":

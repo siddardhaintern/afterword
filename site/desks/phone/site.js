@@ -1,6 +1,8 @@
 // Mounts the assistant inside the existing page. Load it with:
 //   <script type="module" src="site.js"></script>
 // The page needs the mount markup from assistant-section.html.
+import { steadyFetch } from "../../js/steady-model.js";
+import { watchStatus } from "../../js/status-words.js";
 
 /**
  * Boots the browser runtime in the page's assistant section.
@@ -33,10 +35,12 @@ export class AssistantMount {
     try {
       // Load the runtime here, so a missing or broken runtime is reported too.
       const { boot } = await import("./runtime/index.js");
+      window.fetch = steadyFetch({ fetch: window.fetch.bind(window), onSwitch: AssistantMount.sayWhichModel });
       const booted = await boot("#agent-app", {
         originUrl: siteBase,
         sandboxWorkerUrl: new URL("runtime/sandbox-worker.js", siteBase).href,
       });
+      watchStatus(document.querySelector("#ns-msgs"));
       AssistantMount.engine = booted.engine;
       AssistantMount.defaultReview = booted.engine.onActionConfirm;
       booted.engine.onActionConfirm = AssistantMount.review;
@@ -55,6 +59,19 @@ export class AssistantMount {
       status.textContent = "The assistant could not load. You can still use the page directly.";
       console.error("Assistant startup failed", error);
       return null;
+    }
+  }
+
+  /**
+   * Say so when a lighter model answers because the chosen one is busy.
+   *
+   * :param models: The chosen model as "from" and the one that answered as "to".
+   */
+  static sayWhichModel({ from, to }) {
+    const text = `${from} is busy right now, so ${to} is answering, with the same key and provider.`;
+    const status = document.querySelector("#assistant-status");
+    if (status.textContent !== text) {
+      status.textContent = text;
     }
   }
 

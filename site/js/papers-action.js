@@ -4,7 +4,7 @@ import { AMOUNT, NOMINEE, SOURCES, TYPES, papersFor } from "./rules.js";
 export function papersAction(extra = {}) {
   return {
     name: "papers_for_organisation",
-    description: "Look up the papers an Indian family needs for one kind of organisation after a death, with the rule's source. General information: reads nothing about this family. For a bank, the answer depends on the nominee, the amount and whether it is a co-operative.",
+    description: "Look up the papers an Indian family needs for one kind of organisation after a death, how long it may take, and the rule's source. General information: reads nothing about this family. For a bank, the answer depends on the nominee, the amount and whether it is a co-operative.",
     effect: "read",
     inputSchema: {
       type: "object",
@@ -18,8 +18,8 @@ export function papersAction(extra = {}) {
       },
     },
     execute: (args) => {
-      const { papers, note, source } = papersFor({ nominee: "unsure", amount: "unsure", cooperative: false, ...args });
-      return { kind: TYPES[args.type].name, papers, note, source: source ? SOURCES[source] : null };
+      const { papers, note, timing, source } = papersFor({ nominee: "unsure", amount: "unsure", cooperative: false, ...args });
+      return { kind: TYPES[args.type].name, papers, note, timing, source: source ? SOURCES[source] : null };
     },
     ...extra,
   };

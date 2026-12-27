@@ -1,6 +1,6 @@
 // The one shared case. The page's buttons and the agents both call these methods.
 import { TYPES, NOMINEE, AMOUNT, SOURCES } from "./rules.js";
-import { buildPlan, whatIf } from "./plan.js";
+import { buildPlan, longDate, whatIf } from "./plan.js";
 import { FIELDS, learns, withheld } from "./disclosure.js";
 import { writeLetter } from "./letters.js";
 import { PARTNERS } from "./partners.js";
@@ -53,7 +53,7 @@ export class CaseFile {
     if (diedOn > this.today()) return refuse("That date is in the future.", "diedOn");
     this.data.diedOn = diedOn;
     this.changed();
-    return { ok: true, diedOn };
+    return { ok: true, diedOn: diedOn && longDate(diedOn) };
   }
 
   add({ type, label = "", nominee = "unsure", amount = "unsure", cooperative = false, ref = "" }) {
@@ -95,7 +95,7 @@ export class CaseFile {
     const step = this.plan().find((s) => s.id === stepId);
     if (!step) return refuse("That step is not in the plan.", "stepId");
     if (step.state === "done") return { ok: true, step: step.title };
-    if (step.state === "waiting" && !override) return refuse(`Not yet. ${this.whatIf(stepId).consequences.join(" ")}`);
+    if (step.state === "waiting" && !override) return { ...refuse(`Not yet. ${this.whatIf(stepId).consequences.join(" ")}`), ifAlreadyDone: `If this has really happened, only the visitor can record it: at "${step.title}" on the page, press "What if I do this now?", then "I have already done it".` };
     this.data.done.push(stepId);
     this.changed();
     return { ok: true, step: step.title };
@@ -146,7 +146,7 @@ export class CaseFile {
   forAgents() {
     return {
       today: this.today(),
-      dateOfDeath: this.data.diedOn || null,
+      dateOfDeath: this.data.diedOn ? longDate(this.data.diedOn) : "not given yet",
       filledInOnPage: Object.fromEntries(PRIVATE.map((k) => [FIELDS[k], Boolean(this.data.people[k])])),
       organisations: this.data.items.map((i) => this.publicItem(i)),
       lettersReleased: this.data.ledger.map(({ itemId, to, on }) => ({ id: itemId, to, on })),
@@ -164,7 +164,8 @@ export class CaseFile {
       papers: s.papers,
       note: s.note,
       why: s.why || undefined,
-      due: s.due || undefined,
+      timing: s.timing,
+      due: s.due ? longDate(s.due) : undefined,
       daysLeft: s.daysLeft ?? undefined,
       basis: s.kind === "advice" ? "Afterword's advice, not a legal rule" : "Published procedure",
       source: s.source ? SOURCES[s.source].url : undefined,

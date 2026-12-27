@@ -24,6 +24,7 @@ jobs:
       - uses: actions/configure-pages@v5
         id: pages
       - run: node tools/build.mjs --base "${{ steps.pages.outputs.base_url }}/"
+      - run: node --test "site/tests/*.test.mjs"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
