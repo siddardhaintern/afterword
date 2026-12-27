@@ -5,6 +5,7 @@ import { understand } from "./listen.js";
 import { longDate } from "./plan.js";
 import { SOURCES, TYPES } from "./rules.js";
 import { FIELDS, learns } from "./disclosure.js";
+import { Trail, drawTurn, play } from "./trail.js";
 
 const $ = (s) => document.querySelector(s);
 
@@ -27,6 +28,7 @@ export class App {
   }
 
   wire() {
+    this.watchAssistant();
     $("#say-text").addEventListener("input", () => this.drawHeard());
     $("#say").addEventListener("submit", (e) => { e.preventDefault(); this.takeIn(); });
     $("#print-plan").addEventListener("click", () => window.print());
@@ -64,6 +66,33 @@ export class App {
       if (result.ok) this.showLetter(this.openLetter); else $("#letter-note").textContent = result.reason;
     });
     this.drawAddForm();
+  }
+
+  /** What must never reach the AI provider: the names and numbers typed into the form. */
+  privateValues() {
+    const { personName, yourName, yourPhone, registrationNo } = this.file.data.people;
+    const refs = Object.fromEntries(this.file.data.items.filter((i) => i.ref).map((i) => [`the number for ${i.label}`, i.ref]));
+    return { "the name of the person who died": personName, "your name": yourName, "your phone number": yourPhone, "the registration number": registrationNo, ...refs };
+  }
+
+  watchAssistant() {
+    this.trail = new Trail(() => this.privateValues());
+    this.trail.onChange = () => {
+      $("#trail").hidden = false;
+      $("#trail-rows").replaceChildren(...drawTurn(this.trail.turn));
+    };
+    document.addEventListener("assistant-event", (e) => this.trail.see(e.detail));
+    document.addEventListener("assistant-request", (e) => this.trail.check(e.detail));
+    $("#replay-play").addEventListener("click", async () => {
+      const button = $("#replay-play");
+      if (this.finishReplay) { this.finishReplay(); this.finishReplay = null; button.textContent = "Play it again"; return; }
+      try {
+        const recording = await (await fetch(new URL("../recording.json", import.meta.url))).json();
+        $("#replay-note").textContent = `Recorded on ${longDate(recording.on)} with the example family and a real AI model. The words are unchanged; the waiting is shortened.`;
+        this.finishReplay = play($("#replay-rows"), recording.turns);
+        button.textContent = "Show it all at once";
+      } catch { $("#replay-note").textContent = "The recording could not load. Please try again."; }
+    });
   }
 
   describe({ type, label, nominee }) {

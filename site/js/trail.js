@@ -1,0 +1,167 @@
+// Shows the work behind an answer: which assistant asked which, in what words, what came
+// back, and whether anything private went to the AI provider. The same view plays the
+// recorded conversation, so what a visitor sees there is what a live one looks like.
+
+const AGENTS = {
+  afterword_guide: "The guide",
+  sequence_keeper: "The sequence keeper",
+  letter_desk: "The letter desk",
+  sahyadri_bank_desk: "Sahyadri Bank's own assistant",
+  deepam_life_desk: "Deepam Life's own assistant",
+  nila_mobile_desk: "Nila Mobile's own assistant",
+};
+const DID = {
+  website_get_case: "read your list",
+  website_add_organisation: "added an organisation to your list",
+  website_update_organisation: "updated an organisation on your list",
+  website_set_date_of_death: "set the date of death",
+  website_get_plan: "worked out the safe order",
+  website_check_step: "checked what happens if you do it now",
+  website_mark_step_done: "marked a step as done",
+  website_record_papers_handed_in: "started the bank's 15 days",
+  website_papers_for_organisation: "looked up the papers",
+  website_open_draft_letter: "opened a letter for you to read",
+  website_who_learns_what: "checked what the letter may say",
+  website_release_letter: "asked you to release a letter",
+  website_get_bereavement_rules: "read its own published rules",
+};
+const words = (name) => name.replace(/^website_/, "").replaceAll("_", " ");
+export const agentName = (id) => AGENTS[id] ?? AGENTS[Object.keys(AGENTS).find((k) => id?.endsWith(k))] ?? words(id ?? "an assistant");
+
+/** The request in an assistant's arguments: its longest piece of text. */
+function request(args) {
+  if (typeof args === "string") { try { return request(JSON.parse(args)); } catch { return args; } }
+  return Object.values(args ?? {}).filter((v) => typeof v === "string").sort((a, b) => b.length - a.length)[0] ?? "";
+}
+
+/** Folds the runtime's events into turns of {asked, steps, answer, requests, private}. */
+export class Trail {
+  constructor(privateValues = () => ({})) {
+    this.privateValues = privateValues;
+    this.turns = [];
+    this.spans = new Map();
+    this.onChange = () => {};
+  }
+
+  get turn() { return this.turns.at(-1); }
+
+  see(ev) {
+    if (ev.phase === "start" && ev.id) this.spans.set(ev.id, ev);
+    if (ev.kind === "run") {
+      if (ev.phase === "start") this.turns.push({ asked: ev.input || "", steps: [], answer: "", requests: 0, private: [] });
+      else if (this.turn) this.turn.over = true;
+    } else if (!this.turn) {
+      return;
+    } else if (ev.kind === "tool" && ev.phase === "start") {
+      const by = this.nearestAgent(ev.parent);
+      if (ev.tool in DID || ev.toolKind === "website") this.look(by, ev.tool);
+      else this.turn.steps.push({ id: ev.id, by, to: agentName(ev.tool), partner: /_desk$/.test(ev.tool) && ev.tool !== "letter_desk", said: request(ev.args), heard: "" });
+    } else if (ev.kind === "agent_result") {
+      const text = String(ev.text ?? "");
+      const step = this.turn.steps.findLast((s) => s.id && s.id === this.toolAbove(ev.parent));
+      if (step) step.heard = text;
+      else this.turn.answer = text;
+    } else {
+      return;
+    }
+    this.onChange();
+  }
+
+  look(by, tool) {
+    const did = DID[tool] ?? words(tool);
+    const last = this.turn.steps.at(-1);
+    if (last?.did && last.by === by) { if (!last.did.includes(did)) last.did.push(did); } else this.turn.steps.push({ by, did: [did] });
+  }
+
+  /** Climb from a span to the nearest assistant. A partner site's assistants all count as that site. */
+  nearestAgent(id) {
+    let agent;
+    for (let s = this.spans.get(id); s; s = this.spans.get(s.parent)) {
+      if (s.kind === "remote_call") return agentName(s.network);
+      if (s.kind === "agent") agent ??= agentName(s.agent);
+    }
+    return agent ?? "The guide";
+  }
+
+  toolAbove(id) {
+    for (let s = this.spans.get(id); s; s = this.spans.get(s.parent)) if (s.kind === "tool") return s.id;
+    return null;
+  }
+
+  /** Look through one request to the AI provider for the names and numbers in the form. */
+  check(body) {
+    if (!this.turn) return;
+    this.turn.requests += 1;
+    for (const label of found(body, this.privateValues())) if (!this.turn.private.includes(label)) this.turn.private.push(label);
+    this.onChange();
+  }
+}
+
+const flat = (s) => String(s).toLowerCase().replace(/[\s\-–/().]+/g, "");
+const alone = (word, text) => new RegExp(`(?<![\\p{L}\\p{N}])${word.replace(/[^\p{L}\p{N}\p{M}]/gu, "\\$&")}(?![\\p{L}\\p{N}\\p{M}])`, "iu").test(text);
+
+/**
+ * Labels of the private values found in a request. A long value is matched whatever its
+ * spaces and dashes. A short one, or a first name, must stand as a word of its own; first
+ * names are not looked for in the site's fixed instructions, where "Will" is just a word.
+ */
+export function found(body, values) {
+  let chat = body;
+  try { chat = JSON.parse(body).messages.filter((m) => m.role !== "system").map((m) => `${typeof m.content === "string" ? m.content : JSON.stringify(m.content ?? "")} ${JSON.stringify(m.tool_calls ?? "")}`).join("\n"); } catch { /* Not a chat request: read it all. */ }
+  const all = flat(body);
+  return Object.entries(values).filter(([label, value]) => {
+    const v = String(value ?? "").trim();
+    if (!v) return false;
+    if (flat(v).length > 6 ? all.includes(flat(v)) : alone(v, chat)) return true;
+    const first = v.split(/\s+/)[0];
+    return /name/i.test(label) && first.length > 2 && alone(first, chat);
+  }).map(([label]) => label);
+}
+
+export function privacyLine({ requests, private: seen }, recorded = false) {
+  if (!requests) return "";
+  const sent = `${requests} ${requests === 1 ? "request" : "requests"} went to the AI provider.`;
+  return seen.length
+    ? `${sent} At least one held: ${seen.join(", ")}. The form does not send these, so they were probably typed into the chat.`
+    : `${sent} ${recorded ? "The page checked each one" : "This page checked each one"}: none held a name, phone number, account number or registration number from the form.`;
+}
+
+const el = (tag, props = {}, ...children) => {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...children);
+  return node;
+};
+
+function drawStep(step) {
+  if (step.did) return el("li", { className: "did" }, el("strong", { textContent: step.by }), ` ${step.did.join(", then ")}.`);
+  const li = el("li", { className: step.partner ? "handoff partner" : "handoff" },
+    el("p", { className: "route" }, el("strong", { textContent: step.by }), " asked ", el("strong", { textContent: step.to })),
+    el("blockquote", { textContent: step.said }));
+  if (step.heard) li.append(el("details", {}, el("summary", { textContent: "What came back" }), el("p", { textContent: step.heard })));
+  return li;
+}
+
+/** The rows for one turn, in order, ready to be shown at once or one by one. */
+export function drawTurn(turn, recorded = false) {
+  const rows = [el("li", { className: "asked" }, el("p", { className: "route" }, el("strong", { textContent: recorded ? "The family asked" : "You asked" })), el("p", { textContent: turn.asked })), ...turn.steps.map(drawStep)];
+  if (turn.answer) rows.push(el("li", { className: "answer" }, el("p", { className: "route" }, el("strong", { textContent: "The guide answered" })), el("p", { textContent: turn.answer })));
+  const line = privacyLine(turn, recorded);
+  if (line) rows.push(el("li", { className: turn.private.length ? "privacy bad" : "privacy", textContent: line }));
+  return rows;
+}
+
+/** Play recorded turns into a list, row by row. Returns a function that shows the rest at once. */
+export function play(list, turns, { gap = 1100 } = {}) {
+  const rows = turns.flatMap((t) => drawTurn(t, true));
+  list.replaceChildren();
+  let timer;
+  const next = () => {
+    if (!rows.length) return;
+    list.append(rows.shift());
+    timer = setTimeout(next, gap);
+  };
+  const finish = () => { clearTimeout(timer); list.append(...rows.splice(0)); };
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) finish();
+  else next();
+  return finish;
+}

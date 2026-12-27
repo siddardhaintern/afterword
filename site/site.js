@@ -43,13 +43,14 @@ export class AssistantMount {
     try {
       // Load the runtime here, so a missing or broken runtime is reported too.
       const { boot } = await import("./runtime/index.js");
-      window.fetch = steadyFetch({ fetch: window.fetch.bind(window), onSwitch: AssistantMount.sayWhichModel, onWait: AssistantMount.sayWaiting });
+      window.fetch = steadyFetch({ fetch: window.fetch.bind(window), onSwitch: AssistantMount.sayWhichModel, onWait: AssistantMount.sayWaiting, onRequest: (body) => AssistantMount.tell("assistant-request", body) });
       const booted = await boot("#agent-app", {
         originUrl: siteBase,
         sandboxWorkerUrl: new URL("runtime/sandbox-worker.js", siteBase).href,
       });
       watchStatus(document.querySelector("#ns-msgs"));
       AssistantMount.engine = booted.engine;
+      booted.engine.trace.addEventListener("event", (message) => AssistantMount.tell("assistant-event", message.detail));
       AssistantMount.defaultReview = booted.engine.onActionConfirm;
       booted.engine.onActionConfirm = AssistantMount.review;
       AssistantMount.defaultConsent = booted.engine.onConsent;
@@ -68,6 +69,13 @@ export class AssistantMount {
       console.error("Assistant startup failed", error);
       return null;
     }
+  }
+
+  /**
+   * Pass the assistant's activity to the page, which shows it if it has a place for it.
+   */
+  static tell(name, detail) {
+    document.dispatchEvent(new CustomEvent(name, { detail }));
   }
 
   /**

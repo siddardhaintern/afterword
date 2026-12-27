@@ -65,6 +65,13 @@ dialog { border:1px solid var(--line); border-radius:8px; padding:26px; width:mi
   body { background:#fff; font-size:12pt; } .top nav,.intro,.notice,#tell,#who,.assistant,.desks,button,.hand-in { display:none !important; } .work { display:block; } #steps > li { break-inside:avoid; padding-bottom:18px; }
   body:has(dialog[open]) > :not(dialog) { display:none; } dialog[open] { position:static; border:0; width:auto; } dialog h2, dialog .small { display:none; } #letter-text { border:0; max-height:none; padding:0; }
 }
+#replay { background:var(--paper); border:1px solid var(--line); border-radius:8px; padding:20px 24px; margin:20px 0 28px; } #replay h3 { margin-top:0; } #replay p:last-of-type { margin-bottom:0; }
+.trail { list-style:none; margin:0; padding:0; max-width:760px; } .trail:not(:empty) { margin-top:20px; } .trail p { margin:0 0 6px; white-space:pre-line; overflow-wrap:anywhere; }
+.trail li { padding:12px 0; } .trail .route { font-size:15px; color:var(--soft); } .trail .route strong { color:var(--ink); }
+.trail .asked { background:var(--deep); color:#fff; border-radius:8px; padding:12px 16px; margin-top:12px; } .trail .asked .route,.trail .asked .route strong { color:#fff; } .trail .asked p:last-child { margin:0; }
+.trail .handoff { margin-left:24px; padding:12px 16px; border-left:2px solid var(--line); } .trail .partner { border-left:4px solid var(--marigold); background:#fdf3dc; border-radius:0 8px 8px 0; }
+.trail blockquote { margin:0 0 4px; font:17px/1.5 var(--serif); overflow-wrap:anywhere; } .trail .did { margin-left:24px; padding:8px 16px; border-left:2px solid var(--line); color:var(--soft); font-size:15px; } .trail .did strong { color:var(--ink); }
+.trail .answer { background:#e3ebe9; border-radius:8px; padding:12px 16px; margin-top:8px; } .trail .privacy { font-weight:600; font-size:15px; } .trail .privacy.bad { color:var(--bad); }
 /* Assistant layout. Append to the site's stylesheet and set the colors to the site's palette. */
 
 

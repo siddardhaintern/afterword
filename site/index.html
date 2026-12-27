@@ -84,12 +84,23 @@
   <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
     <h2 id="assistant-heading">Ask for help</h2>
     <p>Say what happened in your own words. The assistant can fill the list, explain the order, ask three sample organisations what they need, and draft letters. It cannot release a letter without you.</p>
+    <div id="replay">
+      <h3>No AI key? Watch a real conversation</h3>
+      <p id="replay-note">See the guide ask the sequence keeper, the letter desk and a sample bank's own assistant, and what each one is told.</p>
+      <p><button id="replay-play" type="button">Play the recording</button></p>
+      <ol id="replay-rows" class="trail"></ol>
+    </div>
+    <h3>Ask it yourself</h3>
     <p class="assistant-note">It runs in this browser on your own AI key. Your messages, the list of organisations and the plan go to the AI provider you choose. Please leave names and numbers out of the chat: type them in the form above, where the AI cannot see them.</p>
     <p id="assistant-status" role="status">Connecting the assistant… If this message stays, it could not load. Everything above still works.</p>
     <div id="agent-app">
       <div data-ns-slot="header"></div>
       <div class="assistant-panels"><div data-ns-slot="chat"></div><div data-ns-slot="agents"></div></div>
       <div data-ns-slot="settings"></div>
+    </div>
+    <div id="trail" hidden>
+      <h3>Behind the last answer</h3>
+      <ol id="trail-rows" class="trail"></ol>
     </div>
   </section>
 

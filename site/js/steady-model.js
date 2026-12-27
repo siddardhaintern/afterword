@@ -14,10 +14,11 @@ const plain = (model) => String(model || "").replace(/^models\//, "");
  * :param fetch: The fetch to wrap.
  * :param onSwitch: Called with {from, to} when another model answers instead.
  * :param onWait: Called with the seconds left when every model has reached its limit for the minute.
+ * :param onRequest: Called with the exact text of each request before it goes to the provider.
  * :param patience: Milliseconds to wait for a reply to begin before trying the next model.
  * :param rest: Milliseconds to leave a busy model alone.
  */
-export function steadyFetch({ fetch, onSwitch = () => {}, onWait = () => {}, longestWait = 35_000, patience = 8_000, rest = 300_000, pause = 1_500, now = Date.now }) {
+export function steadyFetch({ fetch, onSwitch = () => {}, onWait = () => {}, onRequest = () => {}, longestWait = 35_000, patience = 8_000, rest = 300_000, pause = 1_500, now = Date.now }) {
   const restingUntil = new Map();
 
   const sleep = (ms, signal) => new Promise((resolve, reject) => {
@@ -40,9 +41,11 @@ export function steadyFetch({ fetch, onSwitch = () => {}, onWait = () => {}, lon
     const stop = () => own.abort(init.signal.reason);
     if (init.signal?.aborted) stop();
     init.signal?.addEventListener("abort", stop, { once: true });
+    const sent = JSON.stringify({ ...body, model });
+    onRequest(sent);
     const timer = limit && setTimeout(() => own.abort(new DOMException("The model did not start answering", "TimeoutError")), limit);
     try {
-      return await fetch(input, { ...init, body: JSON.stringify({ ...body, model }), signal: own.signal });
+      return await fetch(input, { ...init, body: sent, signal: own.signal });
     } finally {
       clearTimeout(timer);
     }
