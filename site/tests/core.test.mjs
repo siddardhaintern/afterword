@@ -227,7 +227,7 @@ test("every script of ours can be read by a browser", () => {
   }
 });
 
-test("when every model is at its limit for the minute, it waits once and carries on", async () => {
+test("when every model is at its limit for the minute, it waits, at most twice, and carries on", async () => {
   let calls = 0;
   const waits = [];
   const refusal = JSON.stringify([{ error: { details: [{ retryDelay: "0.01s" }] } }]);
@@ -236,7 +236,14 @@ test("when every model is at its limit for the minute, it waits once and carries
   assert.deepEqual([calls, waits.length], [5, 1]);
   calls = 0;
   assert.equal((await steady(99)(GOOGLE, ask("gemini-3.8-flash"))).status, 429);
-  assert.equal(calls, 5);
+  assert.equal(calls, 6);
+});
+
+test("when the last model stumbles too, it takes a breath and tries again", async () => {
+  let calls = 0;
+  const steady = steadyFetch({ breather: 1, fetch: async () => { calls += 1; return new Response("", { status: calls > 5 ? 200 : 503 }); } });
+  assert.equal((await steady(GOOGLE, ask("gemini-3.8-flash"))).status, 200);
+  assert.equal(calls, 6);
 });
 
 test("a bank's 15 days start when it has every paper, and a late bank gets its letter", () => {

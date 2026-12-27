@@ -18,7 +18,7 @@ const plain = (model) => String(model || "").replace(/^models\//, "");
  * :param patience: Milliseconds to wait for a reply to begin before trying the next model.
  * :param rest: Milliseconds to leave a busy model alone.
  */
-export function steadyFetch({ fetch, onSwitch = () => {}, onWait = () => {}, onRequest = () => {}, longestWait = 35_000, patience = 8_000, rest = 300_000, pause = 1_500, now = Date.now }) {
+export function steadyFetch({ fetch, onSwitch = () => {}, onWait = () => {}, onRequest = () => {}, longestWait = 65_000, breather = 5_000, patience = 8_000, rest = 300_000, pause = 1_500, now = Date.now }) {
   const restingUntil = new Map();
 
   const sleep = (ms, signal) => new Promise((resolve, reject) => {
@@ -66,7 +66,7 @@ export function steadyFetch({ fetch, onSwitch = () => {}, onWait = () => {}, onR
     const all = backups.length ? [body.model, ...backups] : [body.model, body.model];
     const awake = all.filter((m) => !(restingUntil.get(plain(m)) > now()));
     const queue = awake.length ? awake : all;
-    let waited = false;
+    let waits = 0;
     for (let i = 0; i < queue.length; i += 1) {
       const model = queue[i];
       const last = i === queue.length - 1;
@@ -75,14 +75,21 @@ export function steadyFetch({ fetch, onSwitch = () => {}, onWait = () => {}, onR
         if (reply.status === 429 && backups.length) {
           restingUntil.set(plain(model), now() + await restFor(reply));
           if (!last) continue;
-          // Every model is at its limit. Wait for the first one to come back, once.
+          // Every model is at its limit. Wait for the first one to come back.
           const next = all.reduce((a, b) => (restingUntil.get(plain(b)) ?? 0) < (restingUntil.get(plain(a)) ?? 0) ? b : a);
           const wait = Math.max(0, (restingUntil.get(plain(next)) ?? 0) - now());
-          if (waited || wait > longestWait) return reply;
-          waited = true;
+          if (waits >= 2 || wait > longestWait) return reply;
+          waits += 1;
           onWait(Math.ceil(wait / 1000));
           await sleep(wait, init.signal);
           queue.push(next);
+          continue;
+        }
+        if (last && BUSY.has(reply.status) && backups.length && waits < 2) {
+          // The last model stumbled. That is usually brief, so give it a moment.
+          waits += 1;
+          await sleep(breather, init.signal);
+          queue.push(model);
           continue;
         }
         if (!BUSY.has(reply.status) || last) {

@@ -66,6 +66,10 @@ export class Trail {
       const by = this.nearestAgent(ev.parent);
       if (ev.tool in DID || ev.toolKind === "website") this.look(by, ev.tool);
       else this.hand(ev, by);
+    } else if (ev.kind === "tool" && ev.phase === "end" && ev.status === "error") {
+      const step = this.turn.steps.find((s) => s.id === ev.id);
+      if (!step || step.partner?.overshared.length) return;
+      step.failed = true;
     } else if (ev.kind === "agent_result") {
       const text = String(ev.text ?? "");
       const step = this.turn.steps.findLast((s) => s.id && s.id === this.toolAbove(ev.parent));
@@ -166,6 +170,7 @@ function drawStep(step) {
   const li = el("li", { className: step.partner ? "handoff partner" : "handoff" },
     el("p", { className: "route" }, el("strong", { textContent: step.by }), " asked ", el("strong", { textContent: midway(step.to) })),
     el("blockquote", { textContent: step.said }));
+  if (step.failed) li.append(el("p", { className: "kept bad", textContent: "This request failed, so nothing came back." }));
   if (step.partner) {
     const extra = step.partner.overshared;
     li.append(el("p", { className: extra.length ? "kept bad" : "kept", textContent: extra.length ? `Stopped by this page, not sent. It gave away ${extra.join(" and ")}.` : "It was not told how much money is involved, or which other organisations there are." }));
