@@ -13,11 +13,27 @@ const plain = (model) => String(model || "").replace(/^models\//, "");
  *
  * :param fetch: The fetch to wrap.
  * :param onSwitch: Called with {from, to} when another model answers instead.
+ * :param onWait: Called with the seconds left when every model has reached its limit for the minute.
  * :param patience: Milliseconds to wait for a reply to begin before trying the next model.
  * :param rest: Milliseconds to leave a busy model alone.
  */
-export function steadyFetch({ fetch, onSwitch = () => {}, patience = 8_000, rest = 300_000, pause = 1_500, now = Date.now }) {
+export function steadyFetch({ fetch, onSwitch = () => {}, onWait = () => {}, longestWait = 35_000, patience = 8_000, rest = 300_000, pause = 1_500, now = Date.now }) {
   const restingUntil = new Map();
+
+  const sleep = (ms, signal) => new Promise((resolve, reject) => {
+    const stop = () => { clearTimeout(timer); reject(signal.reason); };
+    const timer = setTimeout(() => { signal?.removeEventListener("abort", stop); resolve(); }, ms);
+    if (signal?.aborted) stop();
+    else signal?.addEventListener("abort", stop, { once: true });
+  });
+
+  // Free limits are mostly per minute, and Google's refusal says when to come back.
+  async function restFor(reply) {
+    if (reply?.status !== 429) return rest;
+    const text = await reply.clone().text().catch(() => "");
+    const seconds = Number(text.match(/"retryDelay":\s*"([\d.]+)s"/)?.[1] ?? text.match(/retry in ([\d.]+)s/)?.[1]);
+    return seconds ? seconds * 1000 + 500 : 60_000;
+  }
 
   async function attempt(input, init, body, model, limit) {
     const own = new AbortController();
@@ -47,10 +63,25 @@ export function steadyFetch({ fetch, onSwitch = () => {}, patience = 8_000, rest
     const all = backups.length ? [body.model, ...backups] : [body.model, body.model];
     const awake = all.filter((m) => !(restingUntil.get(plain(m)) > now()));
     const queue = awake.length ? awake : all;
-    for (const [i, model] of queue.entries()) {
+    let waited = false;
+    for (let i = 0; i < queue.length; i += 1) {
+      const model = queue[i];
       const last = i === queue.length - 1;
       try {
         const reply = await attempt(input, init, body, model, last || !backups.length ? 0 : patience);
+        if (reply.status === 429 && backups.length) {
+          restingUntil.set(plain(model), now() + await restFor(reply));
+          if (!last) continue;
+          // Every model is at its limit. Wait for the first one to come back, once.
+          const next = all.reduce((a, b) => (restingUntil.get(plain(b)) ?? 0) < (restingUntil.get(plain(a)) ?? 0) ? b : a);
+          const wait = Math.max(0, (restingUntil.get(plain(next)) ?? 0) - now());
+          if (waited || wait > longestWait) return reply;
+          waited = true;
+          onWait(Math.ceil(wait / 1000));
+          await sleep(wait, init.signal);
+          queue.push(next);
+          continue;
+        }
         if (!BUSY.has(reply.status) || last) {
           if (reply.ok && plain(model) !== plain(body.model)) onSwitch({ from: plain(body.model), to: plain(model) });
           return reply;
@@ -60,7 +91,7 @@ export function steadyFetch({ fetch, onSwitch = () => {}, patience = 8_000, rest
         if (init.signal?.aborted || last || error?.name !== "TimeoutError") throw error;
       }
       if (backups.length) restingUntil.set(plain(model), now() + rest);
-      else await new Promise((resolve) => setTimeout(resolve, pause));
+      else await sleep(pause, init.signal);
     }
   };
 }

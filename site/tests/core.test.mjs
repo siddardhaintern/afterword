@@ -225,3 +225,15 @@ test("every script of ours can be read by a browser", () => {
     assert.doesNotThrow(() => stripTypeScriptTypes(text), file);
   }
 });
+
+test("when every model is at its limit for the minute, it waits once and carries on", async () => {
+  let calls = 0;
+  const waits = [];
+  const refusal = JSON.stringify([{ error: { details: [{ retryDelay: "0.01s" }] } }]);
+  const steady = (openAfter) => steadyFetch({ onWait: (s) => waits.push(s), fetch: async () => { calls += 1; return calls > openAfter ? new Response("", { status: 200 }) : new Response(refusal, { status: 429 }); } });
+  assert.equal((await steady(4)(GOOGLE, ask("gemini-3.8-flash"))).status, 200);
+  assert.deepEqual([calls, waits.length], [5, 1]);
+  calls = 0;
+  assert.equal((await steady(99)(GOOGLE, ask("gemini-3.8-flash"))).status, 429);
+  assert.equal(calls, 5);
+});

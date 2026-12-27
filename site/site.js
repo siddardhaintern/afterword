@@ -43,7 +43,7 @@ export class AssistantMount {
     try {
       // Load the runtime here, so a missing or broken runtime is reported too.
       const { boot } = await import("./runtime/index.js");
-      window.fetch = steadyFetch({ fetch: window.fetch.bind(window), onSwitch: AssistantMount.sayWhichModel });
+      window.fetch = steadyFetch({ fetch: window.fetch.bind(window), onSwitch: AssistantMount.sayWhichModel, onWait: AssistantMount.sayWaiting });
       const booted = await boot("#agent-app", {
         originUrl: siteBase,
         sandboxWorkerUrl: new URL("runtime/sandbox-worker.js", siteBase).href,
@@ -81,6 +81,15 @@ export class AssistantMount {
     if (status.textContent !== text) {
       status.textContent = text;
     }
+  }
+
+  /**
+   * Say that the free limit for this minute is used up, and that the answer is coming.
+   *
+   * :param seconds: How long the wait is.
+   */
+  static sayWaiting(seconds) {
+    document.querySelector("#assistant-status").textContent = `Your AI key has reached its limit for this minute. The assistant will carry on by itself in about ${seconds} seconds.`;
   }
 
   /**
