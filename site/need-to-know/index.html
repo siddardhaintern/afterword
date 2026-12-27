@@ -39,6 +39,21 @@ rules.share("courier", record);         // only name and address
 rules.withheld("courier");              // ["date", "allergy"]
 rules.leaks("courier", draft, record);  // withheld facts found in the text</code></pre>
   <p><a href="need-to-know.js" download>Download need-to-know.js</a>. <a href="LICENSE.txt">MIT licence</a>, one file, no dependencies.</p>
+  <h2>Stop an agent before it tells another site too much</h2>
+  <p>Telling a model "do not share the amount" is not enough. While we tested Afterword, its assistant was told exactly that and still passed the amount on. <code>partner-gate.js</code> puts the rule in code instead. It reads each request to a partner site before it leaves. If you refuse it, nothing is sent, and the agent is told why so it can ask again with less.</p>
+  <pre><code>import { boot } from "./runtime/index.js";
+import { releaseRemoteBudget } from "./runtime/runner.js";
+import { guardPartners } from "./partner-gate.js";
+
+const { engine } = await boot("#agent-app", { originUrl: "./" });
+guardPartners(engine, {
+  releaseRemoteBudget,
+  ask(request) {                        // { network, text, refusal }
+    const extra = rules.leaks("courier", request.text, record);
+    if (extra.length) request.refusal = `Not sent. Leave out: ${extra.join(", ")}.`;
+  },
+});</code></pre>
+  <p>It works on any site built with the Open Agentic Web challenge's browser runtime, and changes none of its files. <a href="partner-gate.js" download>Download partner-gate.js</a>, or <a href="../#replay">watch it stop a real request</a>.</p>
   <h2>Its limits</h2>
   <p>The check finds exact values, not rewording: it catches "12 Sample Road" but not "the house by the lake". Use <code>share</code> to choose what an agent sees in the first place, and <code>leaks</code> as a second check.</p>
 </main>

@@ -2,7 +2,7 @@
 //   <script type="module" src="site.js"></script>
 // The page needs the mount markup from assistant-section.html.
 import { App } from "./js/page.js";
-import { guardPartners } from "./js/partner-gate.js";
+import { guardPartners } from "./need-to-know/partner-gate.js";
 import { steadyFetch } from "./js/steady-model.js";
 import { watchStatus } from "./js/status-words.js";
 

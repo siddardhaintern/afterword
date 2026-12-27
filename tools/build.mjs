@@ -97,6 +97,7 @@ async function buildDesk(d) {
   const mount = readFileSync("site/site.js", "utf8")
     .replace('import { App } from "./js/page.js";\n', "")
     .replaceAll('from "./js/', 'from "../../js/')
+    .replaceAll('from "./need-to-know/', 'from "../../need-to-know/')
     .replace(/static GREETING = "[^"]*";/, () => `static GREETING = ${JSON.stringify(`I am sorry for your loss. Ask me what ${d.name} needs. This is a sample organisation, so please do not type real names or numbers.`)};`)
     .replace(/static DIALOGS = \{[\s\S]*?\n  \};/, "static DIALOGS = {};")
     .replace(/    if \(action === "release_letter"\) \{[\s\S]*?\n    \}\n    return \{\};/, "    return {};");

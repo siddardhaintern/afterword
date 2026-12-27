@@ -1,3 +1,6 @@
+// Partner Gate, part of Need to Know. MIT licence. For sites on the Open Agentic Web
+// runtime (the challenge's neuro-san-web). It changes no runtime file.
+//
 // Reads each request to a partner site before it leaves, and can stop it. The rule runs
 // here, in code, so it holds even when the model ignores its instructions. The assistant is
 // told why, and may ask again with less.

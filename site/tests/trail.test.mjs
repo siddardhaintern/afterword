@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { guardPartners } from "../js/partner-gate.js";
+import { guardPartners } from "../need-to-know/partner-gate.js";
 import { parseExternalAgent } from "../runtime/kernel.js";
 import { consumeRemoteBudget, releaseRemoteBudget } from "../runtime/runner.js";
 import { Trail, found, overshared, privacyLine, readable } from "../js/trail.js";
@@ -38,7 +38,7 @@ test("a turn records who asked whom, through a partner site too", () => {
 });
 
 test("a request to an organisation is checked for things that are not its business", () => {
-  assert.deepEqual(overshared("No nominee, 5 to 15 lakh. Also Deepam Life.", ["Deepam Life", "Nila Mobile"]), ["how much money is involved", "Deepam Life"]);
+  assert.deepEqual(overshared("No nominee, 5 to 15 lakh. Also Deepam Life.", ["Deepam Life", "Nila Mobile"]), ["how much money is involved", "the name Deepam Life"]);
   assert.deepEqual(overshared("Which papers without a nominee?", ["Deepam Life"]), []);
 });
 
@@ -65,4 +65,13 @@ test("a stopped partner request is never sent, and may be asked again without th
   await assert.rejects(call("No nominee, 12 lakh"), /Not sent/);
   assert.equal(await call("No nominee"), "ok");
   assert.deepEqual(sent, ["No nominee"]);
+});
+
+test("the recording shows the page stopping a request, and holds nothing private", async () => {
+  const { readFileSync } = await import("node:fs");
+  const text = readFileSync(new URL("../recording.json", import.meta.url), "utf8");
+  const { turns } = JSON.parse(text);
+  assert.ok(turns.some((t) => t.steps.some((s) => s.partner?.overshared.length)));
+  assert.ok(turns.every((t) => t.answer && t.requests));
+  assert.doesNotMatch(text, /Raghav|Meera|0142|key=/);
 });

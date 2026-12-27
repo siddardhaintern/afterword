@@ -36,7 +36,11 @@ The host must send `Access-Control-Allow-Origin: *` on the public JSON files. Ru
 | `site/js/rules.js` | Papers for each organisation, with sources |
 | `site/js/plan.js` | Order, deadlines, and "what if I do this now?" |
 | `site/js/disclosure.js` | Which facts each letter may contain |
-| `site/need-to-know/` | The reusable tool behind it, with a live demo page. One file, no dependencies |
+| `site/need-to-know/` | The reusable tool behind it, with a live demo page. `partner-gate.js` stops a request to another site that says too much |
+| `site/js/listen.js` | Reads one plain sentence into the plan, without AI |
+| `site/js/trail.js` | Shows which assistant asked which, and checks every AI request for private facts |
+| `site/js/steady-model.js` | Keeps answering when a free model is busy or at its limit |
+| `site/recording.json` | A real conversation, for visitors without a key |
 | `site/js/case-file.js` | The one shared case, used by both the page and the agents |
 | `site/site-actions.js` | The functions offered to the agents |
 | `src/desks.mjs`, `tools/build.mjs` | Sample organisations, and the build that writes every agent file |
@@ -52,6 +56,7 @@ Other agentic sites can call `afterword` for general rules (`papers_for_organisa
 
 ## Privacy and limits
 - Names, phone numbers and account numbers typed in the form are never offered to the agents. Anything typed into the chat does go to the visitor's AI provider.
+- The page reads every request before it goes to the AI provider or to another organisation's assistant. Under each answer it says what it found. A request that tells an organisation too much is stopped in code.
 - Nothing is stored after the tab closes. Nothing is sent to any organisation: the visitor prints or copies each letter.
 - General information, not legal advice. It assumes no will and no dispute between heirs.
 

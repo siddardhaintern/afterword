@@ -128,7 +128,7 @@ export class Trail {
 export function overshared(said, others = [], values = {}) {
   return [
     ...(/₹|\brs\.?\s*\d|\brupees?\b|\blakhs?\b|\bcrores?\b|\d_lakh/i.test(said) ? ["how much money is involved"] : []),
-    ...others.filter((o) => said.toLowerCase().includes(o.toLowerCase())),
+    ...others.filter((o) => said.toLowerCase().includes(o.toLowerCase())).map((o) => `the name ${o}`),
     ...found(said, values),
   ];
 }
