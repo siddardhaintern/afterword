@@ -98,7 +98,17 @@ export function steadyFetch({ fetch, onSwitch = () => {}, onWait = () => {}, onR
         }
       } catch (error) {
         // The visitor or the page stopped it, or there is nothing left to try.
-        if (init.signal?.aborted || last || error?.name !== "TimeoutError") throw error;
+        // A TypeError is a dropped connection, or a busy reply the browser may not read.
+        const dropped = error instanceof TypeError;
+        if (init.signal?.aborted || !(dropped || error?.name === "TimeoutError")) throw error;
+        if (last) {
+          if (!dropped || waits >= 1) throw error;
+          waits += 1;
+          await sleep(breather, init.signal);
+          queue.push(model);
+          continue;
+        }
+        if (dropped) continue;
       }
       if (backups.length) restingUntil.set(plain(model), now() + rest);
       else await sleep(pause, init.signal);

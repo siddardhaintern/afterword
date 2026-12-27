@@ -288,3 +288,13 @@ test("no nominee and an unknown amount still lists the heirs' papers", () => {
   assert.match(papers.join(), /I-B.*I-C.*I-D.*I-E/);
   assert.match(note, /15 lakh/);
 });
+
+test("a dropped connection is tried again on another model", async () => {
+  let calls = 0;
+  const steady = (bad) => steadyFetch({ breather: 1, fetch: async () => { calls += 1; if (calls <= bad) throw new TypeError("Failed to fetch"); return new Response("", { status: 200 }); } });
+  assert.equal((await steady(1)(GOOGLE, ask("gemini-3.8-flash"))).status, 200);
+  assert.equal(calls, 2);
+  calls = 0;
+  await assert.rejects(steady(99)(GOOGLE, ask("gemini-3.8-flash")), TypeError);
+  assert.equal(calls, 5);
+});
