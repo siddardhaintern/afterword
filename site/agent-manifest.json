@@ -1,0 +1,89 @@
+{
+  "brand": "Afterword",
+  "networks": [
+    {
+      "name": "afterword",
+      "front_man": "afterword_guide",
+      "hocon": "./afterword.network.json",
+      "description": "Tell me who needs to know, and I will put it in a safe order with the papers for each.",
+      "tags": [
+        "bereavement",
+        "india"
+      ],
+      "sample_queries": [
+        "My father died last week. He had an account at Sahyadri Bank with no nominee, and a Nila Mobile number. What do I do first?",
+        "Can I cancel a phone number straight away after someone dies?",
+        "What does Sahyadri Bank need if there is no nominee?",
+        "Which facts will each organisation learn from its letter?",
+        "Can you email the bank for me?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "http://localhost:8081"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls the partner sites in allowed_peers after the visitor agrees."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "afterword",
+    "front_man": "afterword_guide",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#23423f"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "afterword",
+        "front_man": "afterword_guide",
+        "aliases": [
+          "afterword",
+          "afterword_guide"
+        ],
+        "url": "afterword"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_case",
+      "set_date_of_death",
+      "add_organisation",
+      "update_organisation",
+      "get_plan",
+      "check_step",
+      "mark_step_done",
+      "papers_for_organisation",
+      "who_learns_what",
+      "open_draft_letter",
+      "release_letter"
+    ]
+  }
+}

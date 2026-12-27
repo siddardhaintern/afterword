@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Need to Know: share only what each recipient needs</title>
+<meta name="description" content="A small open-source module that limits which facts an agent may pass to which recipient.">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../styles.css">
+<style>
+.tool { max-width: 46rem; margin: 0 auto; padding: 1rem 1.25rem 4rem; }
+.tool label { display: block; margin: 1rem 0 .3rem; font-weight: 600; }
+.tool textarea { width: 100%; font: inherit; padding: .6rem; box-sizing: border-box; }
+.tool pre { overflow-x: auto; padding: 1rem; background: #fff; border: 1px solid #c9d0d0; border-radius: 6px; }
+.tool output { display: block; margin: 1rem 0; font-weight: 600; }
+</style>
+</head>
+<body>
+<main class="tool">
+  <p><a href="../">Back to Afterword</a></p>
+  <h1>Need to Know</h1>
+  <p>When agents talk to other sites, they tend to pass on everything. This small module lets a site say once which facts each recipient may have, then drops the rest and checks the final text.</p>
+  <h2>Try it</h2>
+  <p>You are ordering a cake. The bakery may know your name, the date and your allergy. The courier may know your name and address. Everything here is invented.</p>
+  <label for="recipient">Who is this message for?</label>
+  <select id="recipient"><option value="bakery">Bakery</option><option value="courier">Courier</option></select>
+  <label for="text">Message an agent wants to send</label>
+  <textarea id="text" rows="3">Hello, a cake for Asha Example on 14 March, please. She lives at 12 Sample Road and has a nut allergy.</textarea>
+  <output id="result" for="recipient text"></output>
+  <h2>Use it</h2>
+  <pre><code>import { needToKnow } from "./need-to-know.js";
+
+const rules = needToKnow({
+  fields: { name: "Name", date: "Date", address: "Address", allergy: "Allergy" },
+  allow: { bakery: ["name", "date", "allergy"], courier: ["name", "address"] },
+});
+
+rules.share("courier", record);         // only name and address
+rules.withheld("courier");              // ["date", "allergy"]
+rules.leaks("courier", draft, record);  // withheld facts found in the text</code></pre>
+  <p><a href="need-to-know.js" download>Download need-to-know.js</a>. <a href="LICENSE.txt">MIT licence</a>, one file, no dependencies.</p>
+  <h2>Its limits</h2>
+  <p>The check finds exact values, not rewording: it catches "12 Sample Road" but not "the house by the lake". Use <code>share</code> to choose what an agent sees in the first place, and <code>leaks</code> as a second check.</p>
+</main>
+<script type="module">
+import { needToKnow } from "./need-to-know.js";
+const fields = { name: "Name", date: "Date", address: "Address", allergy: "Allergy" };
+const rules = needToKnow({ fields, allow: { bakery: ["name", "date", "allergy"], courier: ["name", "address"] } });
+const record = { name: "Asha Example", date: "14 March", address: "12 Sample Road", allergy: "nut allergy" };
+const $ = (id) => document.getElementById(id);
+function check() {
+  const found = rules.leaks($("recipient").value, $("text").value, record).map((key) => fields[key].toLowerCase());
+  $("result").textContent = found.length ? `Hold it. This recipient does not need: ${found.join(", ")}.` : "Fine to send. No withheld fact was found.";
+}
+$("recipient").addEventListener("change", check);
+$("text").addEventListener("input", check);
+check();
+</script>
+</body>
+</html>

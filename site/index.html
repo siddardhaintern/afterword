@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Afterword: what to do after a death, in order</title>
+<meta name="description" content="After a death in India: who to tell, in what order, with which papers, and nothing more than each one needs to know.">
+<link rel="agent-manifest" href="agent-manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+<script type="module" src="js/page.js"></script>
+<script type="module" src="site.js"></script>
+</head>
+<body>
+<a class="skip" href="#order">Skip to the plan</a>
+<header class="top">
+  <p class="name">Afterword</p>
+  <nav aria-label="Sections"><a href="#order">The order</a><a href="#who">Who learns what</a><a href="#assistant">Ask for help</a></nav>
+</header>
+<main>
+  <section class="intro">
+    <h1>Someone has died.<br>You should only have to say it once.</h1>
+    <p>Tell Afterword which banks, insurers and offices need to know. It puts them in a safe order, lists the papers for each, and writes letters that tell each one only what it needs.</p>
+    <p class="actions"><button id="start" type="button">Start</button> <button id="example" type="button" class="plain">Show me an example family</button></p>
+    <p class="small">For families in India. General information, not legal advice. What you type stays in this tab and is gone when you close it.</p>
+  </section>
+
+  <p id="example-note" class="notice" hidden>This is a made-up family. Every name and number is invented. <button id="clear" type="button" class="link">Clear it and start mine</button></p>
+
+  <div class="work">
+    <section id="tell" aria-labelledby="tell-h">
+      <h2 id="tell-h">Tell it once</h2>
+      <form id="people" autocomplete="off">
+        <label>Name of the person who died <input name="personName" maxlength="120"></label>
+        <label>Date of death <input name="diedOn" type="date"></label>
+        <label>Death registration number, once you have it <input name="registrationNo" maxlength="120"></label>
+        <label>Your name <input name="yourName" maxlength="120"></label>
+        <label>Your relationship to them <input name="relation" maxlength="120"></label>
+        <label>Your phone number <input name="yourPhone" type="tel" maxlength="120"></label>
+        <p id="people-msg" class="error" role="alert"></p>
+        <p class="small">The assistant never sees these names or numbers. The page puts them into the letters itself.</p>
+      </form>
+      <h3>Who needs to know</h3>
+      <ul id="orgs"></ul>
+      <form id="add">
+        <label>Kind <select name="type"></select></label>
+        <label>Name <input name="label" maxlength="60" placeholder="Such as your bank's name"></label>
+        <label><span id="ref-label"></span> <input name="ref" maxlength="30"></label>
+        <div id="bank-only">
+          <label>Is there a nominee? <select name="nominee"><option value="unsure">Not sure</option><option value="yes">Yes</option><option value="no">No</option></select></label>
+          <label>Roughly how much is there? <select name="amount"><option value="unsure">Not sure</option><option value="under_5_lakh">Under ₹5 lakh</option><option value="5_to_15_lakh">₹5 to 15 lakh</option><option value="over_15_lakh">Over ₹15 lakh</option></select></label>
+          <label class="check"><input type="checkbox" name="cooperative"> It is a co-operative bank</label>
+        </div>
+        <p id="add-msg" class="error" role="alert"></p>
+        <button type="submit">Add to the list</button>
+      </form>
+    </section>
+
+    <section id="order" aria-labelledby="order-h">
+      <h2 id="order-h">The order</h2>
+      <p id="order-sum" role="status"></p>
+      <ol id="steps"></ol>
+    </section>
+  </div>
+
+  <section id="who" aria-labelledby="who-h">
+    <h2 id="who-h">Who learns what</h2>
+    <p>This is what each letter says. A filled mark is in the letter; an empty mark is left out. The death certificate you hand over also shows the name, date and registration number, and an organisation's own form may ask for more.</p>
+    <div class="scroll" tabindex="0" role="region" aria-labelledby="who-h"><table id="matrix"></table></div>
+    <h3>Letters you have released</h3>
+    <ul id="ledger"></ul>
+  </section>
+
+  <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+    <h2 id="assistant-heading">Ask for help</h2>
+    <p>Say what happened in your own words. The assistant can fill the list, explain the order, ask three sample organisations what they need, and draft letters. It cannot release a letter without you.</p>
+    <p class="assistant-note">It runs in this browser on your own AI key. Your messages, the list of organisations and the plan go to the AI provider you choose. Please leave names and numbers out of the chat: type them in the form above, where the AI cannot see them.</p>
+    <p id="assistant-status" role="status">Connecting the assistant… If this message stays, it could not load. Everything above still works.</p>
+    <div id="agent-app">
+      <div data-ns-slot="header"></div>
+      <div class="assistant-panels"><div data-ns-slot="chat"></div><div data-ns-slot="agents"></div></div>
+      <div data-ns-slot="settings"></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="desks-h" class="desks">
+    <h2 id="desks-h">Sample organisations</h2>
+    <p>These three are invented, to show how a bank, insurer or phone company could answer for itself. Each publishes its own assistant.</p>
+    <ul><!--DESKS--><li><a href="http://localhost:8081/desks/bank/">Sahyadri Bank</a>, a sample bank</li><li><a href="http://localhost:8081/desks/insurer/">Deepam Life</a>, a sample life insurer</li><li><a href="http://localhost:8081/desks/phone/">Nila Mobile</a>, a sample phone company</li></ul>
+  </section>
+</main>
+<footer><p>Rules checked on 27 December 2026 against the sources linked in each step. The privacy rules use <a href="need-to-know/">Need to Know</a>, a small tool any site can reuse. Offices change their procedures, so confirm before you travel.</p></footer>
+<dialog id="letter" aria-labelledby="letter-h"><h2 id="letter-h"></h2><pre id="letter-text"></pre><p id="letter-note" class="small"></p><p class="actions"><button id="letter-release" type="button">Release this letter</button> <button id="letter-copy" type="button" class="plain">Copy</button> <button id="letter-print" type="button" class="plain">Print</button> <button id="letter-close" type="button" class="plain">Close</button></p></dialog>
+</body>
+</html>

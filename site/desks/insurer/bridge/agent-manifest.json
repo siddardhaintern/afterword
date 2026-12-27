@@ -1,0 +1,11 @@
+{
+  "networks": [
+    {
+      "name": "deepam_life_desk"
+    }
+  ],
+  "actions": {
+    "version": 1,
+    "module": "./bridge-actions.js"
+  }
+}

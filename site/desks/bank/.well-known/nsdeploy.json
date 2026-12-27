@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "sahyadri_bank_desk",
+      "front_man": "bereavement_officer",
+      "aliases": [
+        "sahyadri_bank_desk",
+        "bereavement_officer"
+      ],
+      "url": "sahyadri_bank_desk"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

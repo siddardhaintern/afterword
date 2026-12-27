@@ -1,0 +1,59 @@
+# Afterword
+
+After a death in India: who to tell, in what order, with which papers, and nothing more than each one needs to know.
+An open agentic website for the [Open Agentic Web Challenge](https://cognizant-agenticweb.devpost.com/).
+
+## Run it
+Needs Node.js 22 or newer. No packages to install.
+
+```shell
+node tools/build.mjs
+node tools/serve.mjs
+```
+Open http://127.0.0.1:8080/ and select **Show me an example family**. The page works without an AI key. The assistant needs yours.
+
+## Test it
+```shell
+node --test "site/tests/*.test.mjs"
+```
+The official check, from a clone of [agentic-web](https://github.com/cognizant-ai-labs/agentic-web):
+```shell
+node conformance/check_site.mjs http://127.0.0.1:8080/ --local-site
+```
+
+## Publish it
+Live at https://siddardhaintern.github.io/afterword/. Every push to `main` runs the tests, builds for the public address and publishes with GitHub Pages.
+
+For another host, build for its address first, then upload `site/`:
+```shell
+node tools/build.mjs --base https://YOUR-HOST/PATH/
+```
+The host must send `Access-Control-Allow-Origin: *` on the public JSON files. Run the build without `--base` to go back to local use. Add `--desks https://SECOND-HOST/PATH/` if the sample organisations are served from another address. On a single host, the visitor sees no question before a sample organisation is asked.
+
+## How it is put together
+| Path | What it is |
+| --- | --- |
+| `site/js/rules.js` | Papers for each organisation, with sources |
+| `site/js/plan.js` | Order, deadlines, and "what if I do this now?" |
+| `site/js/disclosure.js` | Which facts each letter may contain |
+| `site/need-to-know/` | The reusable tool behind it, with a live demo page. One file, no dependencies |
+| `site/js/case-file.js` | The one shared case, used by both the page and the agents |
+| `site/site-actions.js` | The functions offered to the agents |
+| `src/desks.mjs`, `tools/build.mjs` | Sample organisations, and the build that writes every agent file |
+| `site/runtime/`, `vendor/` | The challenge's browser runtime and tools, Apache 2.0, unchanged apart from line endings |
+
+## Agents
+- `afterword_guide` talks to the visitor, records organisations, and asks partner desks.
+- `sequence_keeper` knows the order, papers and deadlines.
+- `letter_desk` is the only agent that can release a letter, and the page asks the visitor first.
+- Three invented organisations (`site/desks/`) each publish their own agent network.
+
+Other agentic sites can call `afterword` for general rules (`papers_for_organisation`). They can never read a family's case.
+
+## Privacy and limits
+- Names, phone numbers and account numbers typed in the form are never offered to the agents. Anything typed into the chat does go to the visitor's AI provider.
+- Nothing is stored after the tab closes. Nothing is sent to any organisation: the visitor prints or copies each letter.
+- General information, not legal advice. It assumes no will and no dispute between heirs.
+
+## Licence
+MIT, see `LICENSE`. `vendor/` and `site/runtime/` come from the challenge repository under Apache 2.0.

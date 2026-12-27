@@ -1,0 +1,11 @@
+{
+  "networks": [
+    {
+      "name": "afterword"
+    }
+  ],
+  "actions": {
+    "version": 1,
+    "module": "./bridge-actions.js"
+  }
+}

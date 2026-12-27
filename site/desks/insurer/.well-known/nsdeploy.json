@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "deepam_life_desk",
+      "front_man": "claims_companion",
+      "aliases": [
+        "deepam_life_desk",
+        "claims_companion"
+      ],
+      "url": "deepam_life_desk"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

@@ -1,0 +1,41 @@
+// Writes each letter from only the facts its reader may have (see disclosure.js).
+import { onlyWhatTheyNeed } from "./disclosure.js";
+import { longDate } from "./plan.js";
+import { TYPES } from "./rules.js";
+
+const ASK = {
+  bank: (i) => [
+    "Please stop standing instructions and cards on the account, and tell me in writing:",
+    "1. whether a nominee or survivor is registered;",
+    "2. the documents you need, using the standard RBI claim forms.",
+    "Under RBI's directions of 26 September 2025, a deposit claim is to be settled within 15 calendar days of your receiving all the required documents.",
+  ],
+  insurance: () => ["Please register a death claim on this policy, and send me your claim form and the full list of documents you need."],
+  epf: () => ["Please tell me how to claim the provident fund, the family pension and the EDLI insurance together, using the composite claim form for deaths."],
+  tax: () => ["I would like to register as legal heir, to file the return for income up to the date of death."],
+  aadhaar: () => ["I am reporting this death so that the Aadhaar number can be deactivated."],
+  mobile: () => ["Please transfer this number to my name. Please do not disconnect it: it is still needed for other matters."],
+};
+
+const blank = (v, label) => v || `[${label}]`;
+
+export function writeLetter(item, record, today) {
+  const f = onlyWhatTheyNeed(item.type, record);
+  const lines = [
+    longDate(today),
+    "",
+    `To: ${item.label}`,
+    `Subject: Death of ${blank(f.personName, "name")}`,
+    "",
+    `I am writing to tell you that ${blank(f.personName, "name")} has died${f.diedOn ? `, on ${longDate(f.diedOn)}` : ""}.`,
+    `${TYPES[item.type].refLabel}: ${blank(f.ref, "number")}`,
+  ];
+  if (f.registrationNo) lines.push(`Death registration number: ${f.registrationNo}`);
+  lines.push("", ...ASK[item.type](item), "");
+  if (item.type !== "aadhaar") {
+    lines.push(blank(f.yourName, "your name"));
+    if (f.relation) lines.push(`Relationship: ${f.relation}`);
+    if (f.yourPhone) lines.push(`Phone: ${f.yourPhone}`);
+  }
+  return lines.join("\n");
+}

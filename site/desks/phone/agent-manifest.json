@@ -1,0 +1,76 @@
+{
+  "brand": "Nila Mobile",
+  "networks": [
+    {
+      "name": "nila_mobile_desk",
+      "front_man": "number_keeper",
+      "hocon": "./nila_mobile_desk.network.json",
+      "description": "Ask what Nila Mobile, a sample phone company, needs after a death. All details are invented.",
+      "tags": [
+        "bereavement",
+        "india"
+      ],
+      "sample_queries": [
+        "What happens to messages while a number is being transferred?",
+        "What papers should I bring if there is no nominee?",
+        "Should the phone number stay active?",
+        "Can you tell me the balance or amount now?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local actions only."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "nila_mobile_desk",
+    "front_man": "number_keeper",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#23423f"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "nila_mobile_desk",
+        "front_man": "number_keeper",
+        "aliases": [
+          "nila_mobile_desk",
+          "number_keeper"
+        ],
+        "url": "nila_mobile_desk"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_bereavement_rules"
+    ]
+  }
+}

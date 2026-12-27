@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "nila_mobile_desk",
+      "front_man": "number_keeper",
+      "aliases": [
+        "nila_mobile_desk",
+        "number_keeper"
+      ],
+      "url": "nila_mobile_desk"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}
