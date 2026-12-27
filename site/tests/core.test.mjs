@@ -5,6 +5,7 @@ import { papersFor } from "../js/rules.js";
 import { needToKnow } from "../need-to-know/need-to-know.js";
 import { leaks, learns, onlyWhatTheyNeed, withheld } from "../js/disclosure.js";
 import { addDays } from "../js/plan.js";
+import { steadyFetch } from "../js/steady-model.js";
 
 const make = () => new CaseFile({ now: () => new Date(2027, 0, 5, 2, 0) });
 const example = () => { const c = make(); c.loadExample(); return c; };
@@ -136,4 +137,48 @@ test("need-to-know drops, checks and refuses", () => {
   assert.deepEqual(rules.leaks("shop", "Asha likes chrome", record), []);
   assert.throws(() => rules.share("stranger", record), /No disclosure rule/);
   assert.throws(() => needToKnow({ fields: {}, allow: { shop: ["age"] } }), /unknown field/);
+});
+
+const GOOGLE = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
+const ask = (model, signal) => ({ method: "POST", headers: { authorization: "Bearer k" }, body: JSON.stringify({ model, messages: [] }), signal });
+
+test("a busy Google model hands over to a lighter one and rests", async () => {
+  const seen = [];
+  const switched = [];
+  const steady = steadyFetch({
+    onSwitch: (s) => switched.push(s),
+    fetch: async (url, init) => {
+      const { model } = JSON.parse(init.body);
+      seen.push(model);
+      assert.equal(init.headers.authorization, "Bearer k");
+      return new Response("", { status: model === "models/gemini-3.8-flash" ? 503 : 200 });
+    },
+  });
+  assert.equal((await steady(GOOGLE, ask("models/gemini-3.8-flash"))).status, 200);
+  assert.equal((await steady(GOOGLE, ask("models/gemini-3.8-flash"))).status, 200);
+  assert.deepEqual(seen, ["models/gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-3.5-flash-lite"]);
+  assert.deepEqual(switched[0], { from: "gemini-3.8-flash", to: "gemini-3.5-flash-lite" });
+});
+
+test("a silent model is given up on, but a visitor's stop is final", async () => {
+  const silentFirst = (url, init) => new Promise((resolve, reject) => {
+    if (JSON.parse(init.body).model !== "slow") return resolve(new Response("", { status: 200 }));
+    init.signal.addEventListener("abort", () => reject(init.signal.reason));
+  });
+  assert.equal((await steadyFetch({ fetch: silentFirst, patience: 20 })(GOOGLE, ask("slow"))).status, 200);
+  const stop = new AbortController();
+  const waiting = steadyFetch({ fetch: silentFirst, patience: 5000 })(GOOGLE, ask("slow", stop.signal));
+  stop.abort();
+  await assert.rejects(waiting, { name: "AbortError" });
+});
+
+test("a wrong key is not retried, and other providers keep their model", async () => {
+  const run = async (url, status) => {
+    const seen = [];
+    const steady = steadyFetch({ pause: 1, fetch: async (u, init) => { seen.push(JSON.parse(init.body).model); return new Response("", { status }); } });
+    assert.equal((await steady(url, ask("m"))).status, status);
+    return seen;
+  };
+  assert.deepEqual(await run(GOOGLE, 401), ["m"]);
+  assert.deepEqual(await run("https://api.otari.ai/api/v1/chat/completions", 503), ["m", "m"]);
 });
