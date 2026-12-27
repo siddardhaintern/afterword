@@ -16,7 +16,7 @@ const plain = (model) => String(model || "").replace(/^models\//, "");
  * :param patience: Milliseconds to wait for a reply to begin before trying the next model.
  * :param rest: Milliseconds to leave a busy model alone.
  */
-export function steadyFetch({ fetch, onSwitch = () => {}, patience = 12_000, rest = 300_000, pause = 1_500, now = Date.now }) {
+export function steadyFetch({ fetch, onSwitch = () => {}, patience = 8_000, rest = 300_000, pause = 1_500, now = Date.now }) {
   const restingUntil = new Map();
 
   async function attempt(input, init, body, model, limit) {
