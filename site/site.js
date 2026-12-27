@@ -43,6 +43,7 @@ export class AssistantMount {
     try {
       // Load the runtime here, so a missing or broken runtime is reported too.
       const { boot } = await import("./runtime/index.js");
+      const { releaseRemoteBudget } = await import("./runtime/runner.js");
       window.fetch = steadyFetch({ fetch: window.fetch.bind(window), onSwitch: AssistantMount.sayWhichModel, onWait: AssistantMount.sayWaiting, onRequest: (body) => AssistantMount.tell("assistant-request", body) });
       const booted = await boot("#agent-app", {
         originUrl: siteBase,
@@ -50,7 +51,7 @@ export class AssistantMount {
       });
       watchStatus(document.querySelector("#ns-msgs"));
       AssistantMount.engine = booted.engine;
-      AssistantMount.guardPartners(booted.engine);
+      AssistantMount.guardPartners(booted.engine, releaseRemoteBudget);
       booted.engine.trace.addEventListener("event", (message) => AssistantMount.tell("assistant-event", message.detail));
       AssistantMount.defaultReview = booted.engine.onActionConfirm;
       booted.engine.onActionConfirm = AssistantMount.review;
@@ -84,7 +85,7 @@ export class AssistantMount {
    * rule runs here, in code, so it holds even when the model ignores its instructions.
    * The assistant is told why, and can ask again with less.
    */
-  static guardPartners(engine) {
+  static guardPartners(engine, releaseRemoteBudget) {
     const resolve = engine.resolveRemote.bind(engine);
     engine.resolveRemote = async (...args) => {
       const session = await resolve(...args);
@@ -93,7 +94,14 @@ export class AssistantMount {
         invoke: (request, options) => {
           const check = { network: session.network.name, text: request.user_message.text, refusal: "" };
           AssistantMount.tell("assistant-asks-partner", check);
-          if (check.refusal) throw new Error(check.refusal);
+          if (check.refusal) {
+            // Each partner may be asked once per question. This one was not asked, so give
+            // the place back, as the runtime does when the visitor declines.
+            const counted = options?.composition?.peerCalls;
+            const key = [...(counted?.keys() ?? [])].find((k) => k.endsWith(`::${check.network}`));
+            if (key) releaseRemoteBudget(options.composition, key);
+            throw new Error(check.refusal);
+          }
           return session.invoke(request, options);
         },
       };

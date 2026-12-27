@@ -70,6 +70,9 @@ export class Trail {
       const step = this.turn.steps.find((s) => s.id === ev.id);
       if (!step || step.partner?.overshared.length) return;
       step.failed = true;
+    } else if (ev.kind === "composition_limit") {
+      const step = this.turn.steps.findLast((s) => s.id && s.id === this.toolAbove(ev.parent));
+      if (step) step.failed = true;
     } else if (ev.kind === "agent_result") {
       const text = String(ev.text ?? "");
       const step = this.turn.steps.findLast((s) => s.id && s.id === this.toolAbove(ev.parent));
@@ -170,7 +173,7 @@ function drawStep(step) {
   const li = el("li", { className: step.partner ? "handoff partner" : "handoff" },
     el("p", { className: "route" }, el("strong", { textContent: step.by }), " asked ", el("strong", { textContent: midway(step.to) })),
     el("blockquote", { textContent: step.said }));
-  if (step.failed) li.append(el("p", { className: "kept bad", textContent: "This request failed, so nothing came back." }));
+  if (step.failed) li.append(el("p", { className: "kept bad", textContent: "This request was not answered." }));
   if (step.partner) {
     const extra = step.partner.overshared;
     li.append(el("p", { className: extra.length ? "kept bad" : "kept", textContent: extra.length ? `Stopped by this page, not sent. It gave away ${extra.join(" and ")}.` : "It was not told how much money is involved, or which other organisations there are." }));
