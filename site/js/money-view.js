@@ -231,6 +231,8 @@ export class MoneyView {
     if (!this.result) return { ok: false, reason: "No statement has been opened on the page. The visitor can choose one, or try the sample, at the top of the page. Never ask for a statement in the chat." };
     return {
       ok: true,
+      count: this.result.finds.length,
+      howToAnswer: `Name all ${this.result.finds.length}, each in one short line, so the family misses none. If you must leave any out, say how many.`,
       finds: this.result.finds.map((f) => { const t = explain(f); return { id: f.id, what: t.title, worth: t.worth || undefined, stillPaying: f.state === "strong", next: t.next, source: t.source ? SOURCES[t.source].url : undefined }; }),
       moneyLeftAfterTheDeath: this.result.afterDeath.length > 0,
       note: "Signs, not promises. The statement's lines, dates and amounts stay on the page and are not shown to you.",
