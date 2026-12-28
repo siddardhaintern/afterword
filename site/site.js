@@ -17,7 +17,7 @@ export class AssistantMount {
   /**
    * The first chat message once the visitor has a key: what the assistant can do here.
    */
-  static GREETING = "I am sorry for your loss. Tell me which banks, insurers or offices they had, in your own words, and I will put them in order. Please leave names and numbers out of the chat; type those in the form on the page.";
+  static GREETING = "I am sorry for your loss. I can explain what was found in a statement, check what a bank asked you for, or put everything in order. What would help first? Please leave names and numbers out of the chat; type those in the form on the page.";
 
   /**
    * The confirmation dialog's words for each irreversible action. Name each button after

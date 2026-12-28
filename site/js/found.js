@@ -51,7 +51,7 @@ const TEXT = {
     title: f.payers?.length ? `Shares: ${f.payers.slice(0, 3).join(", ")}${f.payers.length > 3 ? ` and ${f.payers.length - 3} more` : ""}` : f.who ? `Shares: ${f.who}` : "A share account",
     why: `The statement shows ${f.times === 1 ? "a payment" : `${f.times} payments`} of the kind shareholders get or make, the last on ${longDate(f.last)}.`,
     next: "Look for a demat account or old share certificates, and ask for the form to pass the shares on.",
-    source: "unclaimed", add: [{ type: "shares", label: f.payers?.length ? f.payers[0] : f.who }],
+    source: "unclaimed", add: (f.payers?.length ? f.payers.slice(0, 5) : [f.who]).map((label) => ({ type: "shares", label })),
   }),
   apy: (f) => ({ title: "Atal Pension Yojana", why: `A government pension account: ${paid(f)}.`, next: "A husband or wife can keep it going, or take the money that has built up. Otherwise it goes to the nominee.", source: "apy", add: [{ type: "pension", label: "Atal Pension Yojana" }] }),
   nps: (f) => ({ title: "National Pension System", why: `A pension account with its own savings: ${paid(f)}.`, next: "Ask for the death claim form. You will need the pension account number (PRAN), often in an email or SMS.", add: [{ type: "pension", label: "National Pension System" }] }),

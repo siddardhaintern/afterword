@@ -16,7 +16,7 @@ const ACTIONS = [
   {
     name: "get_case", effect: "read", inputSchema: object(),
     description: "Read today's date, the date of death, the organisations on the list with their ids, and which letters are released. Call it before answering about the case, and again in each turn that needs it. Names and numbers are deliberately left out.",
-    execute: () => file().forAgents(),
+    execute: () => ({ ...file().forAgents(), statement: App.page.money.result ? "Open on the page. For anything about it, or what was found, ask money_finder now. It can read the finds. Do not ask the visitor for a line." : "Not opened yet." }),
   },
   {
     name: "set_date_of_death", effect: "write",
