@@ -35,6 +35,8 @@ const DID = {
 /** Reply text without the chat's formatting marks. The words stay as they were. */
 export const readable = (text) => String(text)
   .replace(/\[([^\]]+)\]\([^)\s]+\)/g, "$1")
+  .replace(/^[ \t]*\|[\s:|-]+\|[ \t]*$\n?/gm, "")
+  .replace(/^[ \t]*\|(.+)\|[ \t]*$/gm, (_, row) => `• ${row.split("|").map((c) => c.trim()).filter(Boolean).join(". ")}`)
   .replace(/\s*#{1,6}\s+/g, "\n\n")
   .replace(/(^|\s)[*-]\s+(?=\S)/g, "\n• ")
   .replace(/\s+(\d\.)\s+(?=\*\*)/g, "\n$1 ")
@@ -70,6 +72,8 @@ export class Trail {
     } else if (!this.turn) {
       return;
     } else if (ev.kind === "tool" && ev.phase === "start") {
+      // Drawing buttons or a table for the chat is not a question to anyone.
+      if (ev.tool === "render_cruse") return;
       const by = this.nearestAgent(ev.parent);
       if (ev.tool in DID || ev.toolKind === "website") this.look(by, ev.tool);
       else this.hand(ev, by);
@@ -94,7 +98,7 @@ export class Trail {
   hand(ev, by) {
     const to = agentName(ev.tool);
     const step = { id: ev.id, by, to, said: request(ev.args), did: [], heard: "" };
-    if (/_desk$/.test(ev.tool) && ev.tool !== "letter_desk") step.partner = { overshared: overshared(step.said, this.others(to), this.privateValues()) };
+    if ((/_desk$/.test(ev.tool) && ev.tool !== "letter_desk") || /asli_ya_nakli$/.test(ev.tool)) step.partner = { overshared: overshared(step.said, this.others(to), this.privateValues(), mayHear(to)) };
     this.turn.steps.push(step);
   }
 
@@ -131,10 +135,13 @@ export class Trail {
   }
 }
 
+/** A scam report is about money, so a scam checker may hear an amount. Nobody else needs one. */
+export const mayHear = (name) => ({ money: !name.startsWith("Asli ya Nakli") });
+
 /** What a request to another organisation gives away beyond its own business. */
-export function overshared(said, others = [], values = {}) {
+export function overshared(said, others = [], values = {}, { money = true } = {}) {
   return [
-    ...(/₹|\brs\.?\s*\d|\brupees?\b|\blakhs?\b|\bcrores?\b|\d_lakh/i.test(said) ? ["how much money is involved"] : []),
+    ...(money && /₹|\brs\.?\s*\d|\brupees?\b|\blakhs?\b|\bcrores?\b|\d_lakh/i.test(said) ? ["how much money is involved"] : []),
     ...others.filter((o) => said.toLowerCase().includes(o.toLowerCase())).map((o) => `the name ${o}`),
     ...found(said, values),
   ];

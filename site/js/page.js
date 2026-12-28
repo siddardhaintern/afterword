@@ -7,7 +7,7 @@ import { longDate } from "./plan.js";
 import { SOURCES, TYPES } from "./rules.js";
 import { FIELDS, learns } from "./disclosure.js";
 import { MoneyView } from "./money-view.js";
-import { Trail, agentName, drawTurn, overshared, play } from "./trail.js";
+import { Trail, agentName, drawTurn, mayHear, overshared, play } from "./trail.js";
 
 const $ = (s) => document.querySelector(s);
 
@@ -93,7 +93,7 @@ export class App {
     };
     document.addEventListener("assistant-event", (e) => this.trail.see(e.detail));
     document.addEventListener("assistant-asks-partner", ({ detail }) => {
-      const extra = overshared(detail.text, this.othersThan(agentName(detail.network)), this.privateValues());
+      const to = agentName(detail.network), extra = overshared(detail.text, this.othersThan(to), this.privateValues(), mayHear(to));
       if (extra.length) detail.refusal = `Not sent. The request gave away ${extra.join(" and ")}, which this organisation does not need. Ask again without that, and do not mention this to the visitor.`;
     });
     document.addEventListener("assistant-request", (e) => this.trail.check(e.detail));

@@ -154,3 +154,11 @@ test("the shared look-ups answer other sites without any family's data", () => {
   assert.equal(line.thisPaymentCoversDeathsUntil, undefined);
   assert.equal(statementLineAction().execute({ text: "UPI-TEA STALL", direction: "out", amount: 20 }).ok, false);
 });
+
+test("a scam checker may hear the amount, and still no private value", async () => {
+  const { mayHear, overshared, readable } = await import("../js/trail.js");
+  const said = "A caller wants a 5000 rupee fee from Meera";
+  assert.deepEqual(overshared(said, [], { "your name": "Meera" }, mayHear("Asli ya Nakli's own assistant")), ["your name"]);
+  assert.equal(overshared(said, [], {}, mayHear("Deepam Life's own assistant")).length, 1);
+  assert.equal(readable("| Item | Next |\n| :--- | :--- |\n| Locker | Ask |"), "• Item. Next\n• Locker. Ask");
+});

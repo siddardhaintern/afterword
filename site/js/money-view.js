@@ -226,7 +226,7 @@ export class MoneyView {
     if (added) { $("#order").scrollIntoView(); $("#order-h").focus({ preventScroll: true }); }
   }
 
-  /** What the assistant may know: what kind of thing was found, never a line, amount, date or name of a person. */
+  /** What the assistant may know: what was found and with which company, never a line, amount, date or name of a person. */
   forAgents() {
     if (!this.result) return { ok: false, reason: "No statement has been opened on the page. The visitor can choose one, or try the sample, at the top of the page. Never ask for a statement in the chat." };
     return {

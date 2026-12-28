@@ -64,7 +64,7 @@ The host must send `Access-Control-Allow-Origin: *` on the public JSON files. Ru
 Other agentic sites can call `afterword` for general rules: `papers_for_organisation`, `check_bank_demand` and `explain_statement_line`. They can never read a family's case or statement.
 
 ## Privacy and limits
-- The statement is read on the device and never uploaded. The agents see what kind of thing was found, never a line, date, amount or name from it.
+- The statement is read on the device and never uploaded. The agents see what kind of thing was found and with which company, never a line, date or amount from it, or the account holder's name.
 - Finds are signs, not promises. Each organisation decides its own claim.
 - Names, phone numbers and account numbers typed in the form are never offered to the agents. Anything typed into the chat does go to the visitor's AI provider.
 - The page reads every request before it goes to the AI provider or to another organisation's assistant. Under each answer it says what it found. A request that tells an organisation too much is stopped in code.
