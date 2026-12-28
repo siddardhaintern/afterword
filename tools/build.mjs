@@ -151,7 +151,7 @@ async function buildMain() {
         name: "money_finder",
         does: "Explains what a bank statement shows the family can claim, what one line on it means, and whether a bank may ask for a paper, a guarantor or a wait.",
         says: "You help the {site_name} assistant find money and check banks. Your answer goes to that assistant, not to the visitor.\n{grounding_rules}\nHow to work:\n- What was found: read the finds. Give the most valuable first, with its next step.\n- One debit or credit the visitor quotes: explain that line.\n- What a bank asked for: check the demand, with the nominee and amount only if the visitor gave them. Give each verdict, its paragraph and its link.\n- Finds are signs, not promises. Never say money is due.\n- If the statement is not open, say the visitor can open it at the top of the page. Never ask for it in the chat.\n- One look-up is enough for most questions. Then answer at once in plain text, without buttons or tables.\n",
-        tools: ["website_get_statement_finds", "website_explain_statement_line", "website_check_bank_demand"],
+        tools: ["website_get_case", "website_get_statement_finds", "website_explain_statement_line", "website_check_bank_demand"],
       },
       {
         name: "letter_desk",
