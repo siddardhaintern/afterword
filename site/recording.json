@@ -1,8 +1,8 @@
 {
- "on": "2026-12-27",
+ "on": "2026-12-28",
  "turns": [
   {
-   "asked": "Can I cancel his phone first? It costs money every month.",
+   "asked": "What did you find in the statement?",
    "steps": [
     {
      "by": "The guide",
@@ -12,17 +12,59 @@
     },
     {
      "by": "The guide",
-     "to": "The sequence keeper",
-     "said": "Can I cancel the phone first? It costs money every month. Nila Mobile is id org-3 or org-5? It's org-5.",
+     "to": "The money finder",
+     "said": "What was found in the statement?",
      "did": [
-      "worked out the safe order",
-      "checked what happens if you do it now"
+      "read what was found in the statement"
      ],
-     "heard": "If you do Nila Mobile (org-5) now, it is not safe. \n\nThe consequences are:\n- The phone company will ask for the death certificate, which you do not have yet.\n- If the number is closed, or stops working during the transfer, you could lose sign-in codes for what is still open: Claim the money at Sahyadri Bank; Claim the policy at Deepam Life; Claim provident fund, pension and insurance from EPFO; Report the death to Aadhaar.\n\nIt is safer to wait. \n\nThis is based on Afterword's advice, not a legal rule."
+     "heard": "Here are the 11 items found in the bank statement, along with their next steps:\n\n1. **Government life cover (PMJJBY)** — Ask this bank for the claim form. The procedure says preferably within 30 days, so go soon, but ask even if that has passed.\n2. **Government accident cover (PMSBY)** — Only if an accident caused the death, ask this bank for the claim form.\n3. **Life insurance: Deepam Life** — Write to the insurer with the name and date of birth. They can find the policy without the original.\n4. **Employer: Kaveri Textiles** — Ask the employer about EDLI insurance, provident fund, family pension, gratuity and unpaid salary.\n5. **Another account in the same name: Malhar Bank** — Tell that bank about the death too, and ask whether there are deposits or a locker.\n6. **Fixed or recurring deposit** — Ask the bank to list every deposit. Breaking one early after a death should carry no penalty.\n7. **Nilgiri Mutual Fund** — Get one statement of all funds by PAN from MF Central, then ask each fund house for its form.\n8. **Shares: Godavari Steels, Varuna Foods** — Look for a demat account or old share certificates, and ask for the form to pass the shares on.\n9. **Atal Pension Yojana** — A husband or wife can keep it going, or take the money that has built up. Otherwise it goes to the nominee.\n10. **Bank locker** — Look for the key, and ask the bank who the nominee is. If the bank delays past 15 days, it owes ₹5,000 a day.\n11. **Health, motor or other insurance: Sanjeevani Health** — Ask whether hospital bills can still be claimed, and whether it includes accident cover."
     }
    ],
-   "answer": "I am so sorry for your loss. \n\nIt is safer to wait before cancelling the phone (Nila Mobile). \n\nIf you close it now:\n- The phone company will ask for the death certificate, which you do not have yet.\n- You could lose important sign-in codes needed while you claim money from Sahyadri Bank, Deepam Life, and EPFO, or when updating Aadhaar. \n\nIt is best to keep the listed phone active until your money claims are done, as sign-in codes go to it. This is advice, not a strict legal rule, but closing it early can cause locks and delays.",
-   "requests": 7,
+   "answer": "I am sorry for your loss. \n\nHere are the 11 items found in the bank statement, along with their next steps:\n\n1. **Government life cover (PMJJBY)** — Ask this bank for the claim form. The procedure says preferably within 30 days, so go soon, but ask even if that has passed.\n2. **Government accident cover (PMSBY)** — Only if an accident caused the death, ask this bank for the claim form.\n3. **Life insurance: Deepam Life** — Write to the insurer with the name and date of birth. They can find the policy without the original.\n4. **Employer: Kaveri Textiles** — Ask the employer about EDLI insurance, provident fund, family pension, gratuity and unpaid salary.\n5. **Another account in the same name: Malhar Bank** — Tell that bank about the death too, and ask whether there are deposits or a locker.\n6. **Fixed or recurring deposit** — Ask the bank to list every deposit. Breaking one early after a death should carry no penalty.\n7. **Nilgiri Mutual Fund** — Get one statement of all funds by PAN from MF Central, then ask each fund house for its form.\n8. **Shares: Godavari Steels, Varuna Foods** — Look for a demat account or old share certificates, and ask for the form to pass the shares on.\n9. **Atal Pension Yojana** — A husband or wife can keep it going, or take the money that has built up. Otherwise it goes to the nominee.\n10. **Bank locker** — Look for the key, and ask the bank who the nominee is. If the bank delays past 15 days, it owes ₹5,000 a day.\n11. **Health, motor or other insurance: Sanjeevani Health** — Ask whether hospital bills can still be claimed, and whether it includes accident cover.",
+   "requests": 6,
+   "private": []
+  },
+  {
+   "asked": "The bank wants a succession certificate and two guarantors, but there is a nominee. Is that allowed?",
+   "steps": [
+    {
+     "by": "The guide",
+     "did": [
+      "read your list"
+     ]
+    },
+    {
+     "by": "The guide",
+     "to": "The money finder",
+     "said": "The bank wants a succession certificate and two guarantors, but there is a nominee. Is that allowed?",
+     "did": [
+      "checked the bank's demand against RBI's rules"
+     ],
+     "heard": ""
+    }
+   ],
+   "answer": "Under RBI rules, neither demand is allowed when a nominee is registered:\n\n* **Succession certificate:** The bank may not insist on a succession certificate, letter of administration, or probate, whatever the amount. Only a court order can stop the payment.\n* **Guarantors/surety:** The bank may not ask anyone for a surety, whatever the amount, when there is a nominee.\n\n**If the bank insists:** Ask for the reason in writing. If they do not reply in 30 days, or if the answer is unsatisfactory, you can complain to the RBI Ombudsman through their CMS portal within the next 90 days.",
+   "requests": 4,
+   "private": []
+  },
+  {
+   "asked": "Someone called from a 10-digit mobile number. They say they will release his insurance money if I pay 5,000 rupees first by UPI. Is it real?",
+   "steps": [
+    {
+     "by": "The guide",
+     "to": "Asli ya Nakli's own assistant",
+     "said": "Someone called from a 10-digit mobile number saying they will release insurance money if the family pays 5,000 rupees first by UPI. Is this a scam?",
+     "did": [
+      "checked the message against its rules"
+     ],
+     "heard": "**Verdict:** Be careful.\n\n**Reason:** \n- Banks, insurers, mutual funds, qualified stockbrokers and the other entities named in TRAI's 1600 directions must make service and transaction calls from 1600 numbers. This call says it is from a bank or similar body but comes from an ordinary 10-digit number. [TRAI: deadlines for the 1600 series (RBI, SEBI, PFRDA entities)](https://www.pib.gov.in/PressReleasePage.aspx?PRID=2191647) and [TRAI: 1600 series for insurers](https://www.pib.gov.in/PressReleasePage.aspx?PRID=2205350).\n\nThis site cannot tell who owns a number or header, file a complaint or police report, recover money, or give legal advice.",
+     "partner": {
+      "overshared": []
+     }
+    }
+   ],
+   "answer": "**Verdict:** Be careful.\n\n**Reason:** \n- Banks, insurers, mutual funds, qualified stockbrokers and the other entities named in TRAI's 1600 directions must make service and transaction calls from 1600 numbers. This call says it is from a bank or similar body but comes from an ordinary 10-digit number. ([TRAI: deadlines for the 1600 series](https://www.pib.gov.in/PressReleasePage.aspx?PRID=2191647) and [TRAI: 1600 series for insurers](https://www.pib.gov.in/PressReleasePage.aspx?PRID=2205350)).\n\nThis site cannot tell who owns a number or header, file a complaint or police report, recover money, or give legal advice.",
+   "requests": 4,
    "private": []
   },
   {

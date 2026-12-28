@@ -28,7 +28,7 @@
   <textarea id="text" rows="3">Hello, a cake for Asha Example on 14 March, please. She lives at 12 Sample Road and has a nut allergy.</textarea>
   <output id="result" for="recipient text"></output>
   <h2>Use it</h2>
-  <pre><code>import { needToKnow } from "./need-to-know.js";
+  <pre tabindex="0"><code>import { needToKnow } from "./need-to-know.js";
 
 const rules = needToKnow({
   fields: { name: "Name", date: "Date", address: "Address", allergy: "Allergy" },
@@ -41,7 +41,7 @@ rules.leaks("courier", draft, record);  // withheld facts found in the text</cod
   <p><a href="need-to-know.js" download>Download need-to-know.js</a>. <a href="LICENSE.txt">MIT licence</a>, one file, no dependencies.</p>
   <h2>Stop an agent before it tells another site too much</h2>
   <p>Telling a model "do not share the amount" is not enough. While we tested Afterword, its assistant was told exactly that and still passed the amount on. <code>partner-gate.js</code> puts the rule in code instead. It reads each request to a partner site before it leaves. If you refuse it, nothing is sent, and the agent is told why so it can ask again with less.</p>
-  <pre><code>import { boot } from "./runtime/index.js";
+  <pre tabindex="0"><code>import { boot } from "./runtime/index.js";
 import { releaseRemoteBudget } from "./runtime/runner.js";
 import { guardPartners } from "./partner-gate.js";
 

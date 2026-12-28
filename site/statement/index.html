@@ -27,10 +27,10 @@
 01/06/2026 BY SALARY NILA MILLS 20,000.00 29,564.00
 05/06/2026 LOCKER RENT 1,500.00 28,064.00</textarea>
   <output id="result" for="text"></output>
-  <pre><code id="rows"></code></pre>
+  <pre tabindex="0"><code id="rows"></code></pre>
   <h2>Use it</h2>
   <p>Copy this folder into your site. It has no build step.</p>
-  <pre><code>import { openStatement } from "./statement/open-file.js";
+  <pre tabindex="0"><code>import { openStatement } from "./statement/open-file.js";
 import { whatIsThis } from "./statement/find-money.js";
 
 const { rows, checked, agree } = await openStatement(file, askPassword);

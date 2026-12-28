@@ -154,7 +154,7 @@ export class MoneyView {
     for (const i of mark.keys()) for (const j of [i - 1, i, i + 1]) if (this.rows[j]) keep.add(j);
     const shown = [...keep].sort((a, b) => a - b);
     $("#book-cap").textContent = `The lines that matter, from ${this.name}`;
-    const head = el("thead", {}, el("tr", {}, ...["", "Date", "Details", "Amount"].map((t) => { const th = el("th", { textContent: t }); th.scope = "col"; return th; })));
+    const head = el("thead", {}, el("tr", {}, ...["No.", "Date", "Details", "Amount"].map((t) => { const th = el("th", { textContent: t }); th.scope = "col"; return th; })));
     const body = el("tbody");
     let before = -1, order = 0;
     for (const i of shown) {
