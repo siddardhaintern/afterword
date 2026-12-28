@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Afterword: what to do after a death, in order</title>
-<meta name="description" content="After a death in India: who to tell, in what order, with which papers, and nothing more than each one needs to know.">
+<title>Afterword: find what they left behind</title>
+<meta name="description" content="After a death in India: find the insurance, deposits and shares hiding in a bank statement, claim them in the right order, and check what the bank may ask for.">
 <link rel="agent-manifest" href="agent-manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="styles.css">
@@ -15,22 +15,67 @@
 <a class="skip" href="#order">Skip to the plan</a>
 <header class="top">
   <p class="name">Afterword</p>
-  <nav aria-label="Sections"><a href="#order">The order</a><a href="#who">Who learns what</a><a href="#replay">Watch it work</a><a href="#assistant">Ask for help</a></nav>
+  <nav aria-label="Sections"><a href="#drop">Find money</a><a href="#order">The order</a><a href="#bank">Check the bank</a><a href="#assistant">Ask for help</a></nav>
 </header>
 <main>
   <section class="intro">
     <div class="intro-words">
-      <h1>Someone has died. You should only have to say it once.</h1>
-      <p>Afterword puts everyone who needs to know in a safe order, lists the papers for each, and writes letters that tell each one only what it needs.</p>
-      <p class="small">For families in India. General information, not legal advice. What you type on this page stays in this tab and is gone when you close it.</p>
+      <h1>They may have left money nobody told you about.</h1>
+      <p>Drop in the bank statement of someone who has died. Afterword finds the insurance, deposits, shares and pensions hiding in it, then puts every claim in order.</p>
+      <p class="small">For families in India. General information, not legal advice.</p>
+    </div>
+    <div id="drop" class="drop">
+      <h2>Start with their bank statement</h2>
+      <p class="actions"><button id="try-sample" type="button">Try a sample statement</button> <label class="file plain"><input id="file" type="file" accept=".pdf,.csv,.txt,.tsv,.xls,.xlsx,application/pdf,text/csv">Choose their statement</label></p>
+      <p class="small">PDF, Excel or CSV. You can also drop the file here.</p>
+      <form id="unlock" hidden>
+        <label for="unlock-word" id="unlock-label">This file has a password. Type it to open the file on this device.</label>
+        <input id="unlock-word" type="password" autocomplete="off">
+        <p class="actions"><button type="submit">Open it</button> <button id="unlock-no" type="button" class="plain">Cancel</button></p>
+      </form>
+      <details id="paste"><summary>Paste the lines or bank SMS instead</summary>
+        <label for="paste-text" class="vh">Lines from a statement, or bank SMS</label>
+        <textarea id="paste-text" rows="4" placeholder="28/05/2026 PMJJBY RENEWAL 436.00 12,540.10"></textarea>
+        <p class="actions"><button id="paste-go" type="button">Look through these</button></p>
+      </details>
+      <p id="drop-msg" role="status"></p>
+      <p class="private">It is read on this device and never uploaded. Once this page has loaded, you can turn off your internet and it still works.</p>
+    </div>
+  </section>
+
+  <section id="found" aria-labelledby="found-h" hidden>
+    <div class="found-top">
+      <h2 id="found-h" tabindex="-1"></h2>
+      <p id="found-sum"></p>
+      <label class="died">Date of death <input id="found-died" type="date"></label>
+    </div>
+    <div class="found-cols">
+      <figure class="passbook">
+        <figcaption id="book-cap"></figcaption>
+        <div class="book-scroll" tabindex="0" role="region" aria-labelledby="book-cap"><table id="book"></table></div>
+      </figure>
+      <div>
+        <ol id="finds"></ol>
+        <div id="after-death" class="after" hidden></div>
+        <p class="actions"><button id="finds-add" type="button">Put these in my plan</button></p>
+        <p id="finds-msg" role="status"></p>
+        <p class="small">These are signs in the statement, not promises. Each organisation decides its own claim. For money from older or closed accounts, search the <a href="https://www.unclaimedassetsportal.in" target="_blank" rel="noopener">government's unclaimed assets portal</a>.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="telling" aria-labelledby="say-h">
+    <div>
+      <h2 id="say-h">No statement? Say it once.</h2>
+      <p>Tell it what they had, spelling mistakes and all. English, Hindi or a mix is fine.</p>
+      <p id="say-note" class="small">A small model we trained reads this box on your device. What you type here is not sent anywhere. It does not need anyone's name.</p>
     </div>
     <form id="say">
-      <label for="say-text">Say what they had, in your own words</label>
-      <textarea id="say-text" rows="4" maxlength="2000" aria-describedby="say-note" placeholder="My father died on 20 December. He had a bank account with no nominee, life insurance, PF and a phone in his name."></textarea>
+      <label for="say-text">What did they have?</label>
+      <textarea id="say-text" rows="3" maxlength="2000" aria-describedby="say-note" placeholder="papa ka sahyadri bank me khata tha, nominee nahi hai, PF aur nila mobile ka number"></textarea>
       <ul id="say-heard" aria-label="Understood so far"></ul>
       <p id="say-msg" role="status"></p>
       <p class="actions"><button type="submit">Put it in order</button> <button id="example" type="button" class="plain">Show me an example family</button></p>
-      <p id="say-note" class="small">A small model we trained reads this box on your device. What you type here is not sent anywhere. English, Hindi or a mix is fine, and it does not need anyone's name.</p>
     </form>
   </section>
 
@@ -73,6 +118,30 @@
     </section>
   </div>
 
+  <section id="bank" aria-labelledby="bank-h">
+    <h2 id="bank-h">The bank said no. Is it allowed to?</h2>
+    <p>Type what the bank asked for, or paste its message. This checks it against RBI's own rules and writes your reply.</p>
+    <div class="bank-cols">
+      <form id="bank-form">
+        <label for="bank-text">What did the bank say?</label>
+        <textarea id="bank-text" rows="4" maxlength="4000" placeholder="Bring a succession certificate and two guarantors. It will take 45 days."></textarea>
+        <div class="two">
+          <label>Is there a nominee? <select name="nominee"><option value="unsure">Not sure</option><option value="yes">Yes</option><option value="no">No</option></select></label>
+          <label>Roughly how much is there? <select name="amount"><option value="unsure">Not sure</option><option value="under_5_lakh">Under ₹5 lakh</option><option value="5_to_15_lakh">₹5 to 15 lakh</option><option value="over_15_lakh">Over ₹15 lakh</option></select></label>
+        </div>
+        <label class="check"><input type="checkbox" name="cooperative"> It is a co-operative bank</label>
+        <label class="check"><input type="checkbox" name="will"> There is a will</label>
+        <label class="check"><input type="checkbox" name="dispute"> The heirs disagree</label>
+        <p class="actions"><button type="submit">Check it</button> <button id="bank-example" type="button" class="plain">Use an example</button></p>
+        <p class="small">Checked on your device. Nothing you type here is sent anywhere.</p>
+      </form>
+      <div>
+        <ul id="bank-points" aria-live="polite"></ul>
+        <p id="bank-msg" role="status"></p>
+      </div>
+    </div>
+  </section>
+
   <section id="who" aria-labelledby="who-h">
     <h2 id="who-h">Who learns what</h2>
     <p>This is what each letter says. A filled mark is in the letter; an empty mark is left out. The death certificate you hand over also shows the name, date and registration number, and an organisation's own form may ask for more.</p>
@@ -110,7 +179,7 @@
     <ul><!--DESKS--><li><a href="http://localhost:8081/desks/bank/">Sahyadri Bank</a>, a sample bank</li><li><a href="http://localhost:8081/desks/insurer/">Deepam Life</a>, a sample life insurer</li><li><a href="http://localhost:8081/desks/phone/">Nila Mobile</a>, a sample phone company</li></ul>
   </section>
 </main>
-<footer><p>Rules checked on 27 December 2026 against the sources linked in each step. The privacy rules use <a href="need-to-know/">Need to Know</a>, a small tool any site can reuse. Offices change their procedures, so confirm before you travel.</p></footer>
+<footer><p>Rules checked on 28 December 2026 against the sources linked in each step. The privacy rules use <a href="need-to-know/">Need to Know</a>, a small tool any site can reuse. So is the <a href="statement/">Statement Reader</a>. Offices change their procedures, so confirm before you travel.</p></footer>
 <dialog id="letter" aria-labelledby="letter-h"><h2 id="letter-h"></h2><pre id="letter-text"></pre><p id="letter-note" class="small"></p><p class="actions"><button id="letter-release" type="button">Release this letter</button> <button id="letter-copy" type="button" class="plain">Copy</button> <button id="letter-print" type="button" class="plain">Print</button> <button id="letter-close" type="button" class="plain">Close</button></p></dialog>
 </body>
 </html>

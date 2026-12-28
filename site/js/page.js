@@ -6,11 +6,12 @@ import { Reader } from "./reader.js";
 import { longDate } from "./plan.js";
 import { SOURCES, TYPES } from "./rules.js";
 import { FIELDS, learns } from "./disclosure.js";
+import { MoneyView } from "./money-view.js";
 import { Trail, agentName, drawTurn, overshared, play } from "./trail.js";
 
 const $ = (s) => document.querySelector(s);
 
-function el(tag, props = {}, ...kids) {
+export function el(tag, props = {}, ...kids) {
   const node = Object.assign(document.createElement(tag), props);
   node.append(...kids.filter((k) => k !== null && k !== undefined));
   return node;
@@ -25,6 +26,7 @@ export class App {
     this.file = new CaseFile({ onChange: () => this.ready && this.draw() });
     this.ready = true;
     this.wire();
+    this.money = new MoneyView(this);
     this.draw();
   }
 
@@ -38,8 +40,8 @@ export class App {
     // Paper cannot be unfolded, so print every step in full.
     window.addEventListener("beforeprint", () => { this.printing = true; this.draw(); });
     window.addEventListener("afterprint", () => { this.printing = false; this.draw(); });
-    $("#example").addEventListener("click", () => { this.asked.clear(); this.file.loadExample(); $("#example-note").hidden = false; this.fillPeople(); $("#order").scrollIntoView(); });
-    $("#clear").addEventListener("click", () => { this.asked.clear(); this.file.reset(); $("#example-note").hidden = true; this.fillPeople(); $("#people [name=personName]").focus(); });
+    $("#example").addEventListener("click", () => { this.asked.clear(); this.money.close(); this.file.loadExample(); $("#example-note").hidden = false; this.fillPeople(); $("#order").scrollIntoView(); });
+    $("#clear").addEventListener("click", () => { this.asked.clear(); this.money.close(); this.file.reset(); $("#example-note").hidden = true; this.fillPeople(); $("#drop").scrollIntoView(); $("#try-sample").focus({ preventScroll: true }); });
     $("#people").addEventListener("submit", (e) => e.preventDefault());
     $("#people").addEventListener("change", (e) => {
       const { name, value } = e.target;
@@ -74,10 +76,12 @@ export class App {
   privateValues() {
     const { personName, yourName, yourPhone, registrationNo } = this.file.data.people;
     const refs = Object.fromEntries(this.file.data.items.filter((i) => i.ref).map((i) => [`the number for ${i.label}`, i.ref]));
-    return { "the name of the person who died": personName, "your name": yourName, "your phone number": yourPhone, "the registration number": registrationNo, ...refs };
+    return { "the account holder's name": this.money?.about?.holder, "the name of the person who died": personName, "your name": yourName, "your phone number": yourPhone, "the registration number": registrationNo, ...refs };
   }
 
   othersThan(name) {
+    // A scam checker has to see which company the message claims to be from.
+    if (name.startsWith("Asli ya Nakli")) return [];
     return this.file.data.items.map((i) => i.label).filter((label) => !name.startsWith(label));
   }
 
@@ -304,6 +308,17 @@ export class App {
     $("#letter-copy").hidden = $("#letter-print").hidden = !released;
     if (!$("#letter").open) $("#letter").showModal();
     return { ok: true, to: item.label, ...this.file.letterFacts(id) };
+  }
+
+  /** A letter written elsewhere on the page, such as the reply to a bank. */
+  showText(heading, text, note) {
+    this.openLetter = null;
+    $("#letter-h").textContent = heading;
+    $("#letter-text").textContent = text;
+    $("#letter-note").textContent = note;
+    $("#letter-release").hidden = true;
+    $("#letter-copy").hidden = $("#letter-print").hidden = false;
+    if (!$("#letter").open) $("#letter").showModal();
   }
 
   showLateLetter(item) {

@@ -4,6 +4,8 @@ const WORDS = [
   [/Sahyadri Bank Desk/i, "Asking Sahyadri Bank's assistant…"],
   [/Deepam Life Desk/i, "Asking Deepam Life's assistant…"],
   [/Nila Mobile Desk/i, "Asking Nila Mobile's assistant…"],
+  [/Asli Ya Nakli/i, "Asking the scam checker, Asli ya Nakli…"],
+  [/Money Finder|Website (Get Statement|Check Bank|Explain Statement)/i, "Checking the statement and the rules…"],
   [/Website Release Letter/i, "Waiting for your decision…"],
   [/Letter Desk|Website Open Draft|Website Who Learns/i, "Looking at the letters…"],
   [/Sequence Keeper|Website (Get Plan|Check Step|Mark Step|Record Papers)/i, "Checking the safe order…"],

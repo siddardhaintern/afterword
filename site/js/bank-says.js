@@ -1,0 +1,131 @@
+// "The bank said no. Is it allowed to?" Checks what a bank asks a family for against
+// RBI's directions of 26 September 2025 (RBI/2025-26/82). Pure functions: no page, no AI.
+import { SOURCES } from "./rules.js";
+
+const LIMIT = (c) => (c.cooperative ? "₹5 lakh" : "₹15 lakh");
+const within = (c) => c.amount === "under_5_lakh" || (c.amount === "5_to_15_lakh" && !c.cooperative);
+const over = (c) => c.amount === "over_15_lakh" || (c.amount === "5_to_15_lakh" && c.cooperative);
+const no = (para, says, ask) => ({ verdict: "no", para, says, ask });
+const yes = (para, says) => ({ verdict: "yes", para, says });
+const depends = (para, says, ask = "") => ({ verdict: "depends", para, says, ask });
+
+const DAYS = /(\d{1,3})\s*(?:to|-|–|se)?\s*(\d{1,3})?\s*(working|calendar|business|bank)?\s*(days?|din|dino|दिन|weeks?|hafte|haft[ae]|हफ्ते|months?|mahin[ae]|महीने)/i;
+const daysIn = (text) => {
+  const m = DAYS.exec(text);
+  if (!m) return 0;
+  const n = Number(m[2] || m[1]);
+  return /week|haf|हफ/i.test(m[4]) ? n * 7 : /month|mahi|मही/i.test(m[4]) ? n * 30 : n;
+};
+
+const RULES = [
+  {
+    id: "succession", name: "A succession certificate, probate or court order",
+    asks: /succession|probate|letters? of administration|court (?:order|certificate|decree|paper)|court se|उत्तराधिकार|कोर्ट|न्यायालय|varis(?:ana)? (?:certificate|praman)/i,
+    rule: (c) => {
+      if (c.nominee === "yes") return no(c.locker ? "21" : "9", c.locker ? "With a nominee, a locker needs no succession certificate, probate or indemnity bond, unless the nomination itself has a problem." : "With a nominee, the bank may not insist on a succession certificate, letter of administration or probate, whatever the amount. Only a court order can stop the payment.", "settle the claim on the three documents the directions list: the claim form in Annex I-A, the death certificate, and the nominee's identity and address proof");
+      if (c.dispute) return yes("11(b)", "When heirs disagree, the bank may wait for a court document.");
+      if (c.will) return depends("11(a)", "With a will, the bank normally asks for probate. If nobody disputes the will, it may choose to go without.", "use the freedom paragraph 11(a) gives you, and accept the will without probate");
+      if (c.nominee !== "no") return depends("9", "First ask whether a nominee is registered. If one is, the bank may not insist on this, whatever the amount.", "tell me in writing whether a nominee or survivor is registered");
+      if (c.locker) return no("23(b)", "For a locker with no nominee, no will and no dispute, the bank must use the simple procedure, without a succession certificate or court order.", "follow the simple procedure in paragraph 23(b)");
+      if (within(c)) return no("10(a)", `Up to ${LIMIT(c)}, with no will and no dispute, the bank must settle on its simple list of papers. A succession certificate is not on that list.`, "settle the claim on the documents listed in paragraph 10(a)");
+      if (over(c)) return depends("10(b)", `Above ${LIMIT(c)}, a succession certificate is one way, not the only way. A legal heir certificate or a sworn affidavit, with an indemnity bond, is the other.`, "accept the second route in paragraph 10(b): a legal heir certificate or sworn affidavit, with the bond and no-objection letters");
+      return depends("10", `It turns on the total with interest. Up to ${LIMIT(c)} it is not on the list. Above that it is one of two ways.`, "tell me the total amount with interest, and which part of paragraph 10 you are applying");
+    },
+  },
+  {
+    id: "surety", name: "A surety or guarantor",
+    asks: /suret(?:y|ies)|guarantor|guarantee|zamanat|jamanat|zamin|jamin|जमानत|गारंट/i,
+    rule: (c) => {
+      if (c.nominee === "yes") return no("9", "With a nominee, the bank may not ask anyone for a surety, whatever the amount.", "drop the request for a surety");
+      if (c.will || c.dispute) return no("11(c)", "In a claim with a will or a dispute, the bank may not insist on a surety from someone else.", "drop the request for a surety");
+      if (c.nominee === "no" && within(c)) return no("10(a)", `Up to ${LIMIT(c)}, the bank may not take a surety from another person.`, "drop the request for a surety");
+      if (c.nominee === "no" && over(c)) return depends("10(b)", `Above ${LIMIT(c)}, the bank may ask for a surety, unless you bring a succession certificate.`);
+      return depends("9 and 10", `Not allowed with a nominee, or up to ${LIMIT(c)} without one. Above that, it can be.`, "tell me in writing whether a nominee is registered, and the total amount");
+    },
+  },
+  {
+    id: "indemnity", name: "An indemnity bond",
+    asks: /indemnit|क्षतिपूर्ति|bond (?:bhar|sign|de)/i,
+    rule: (c) => (c.nominee === "yes" ? no(c.locker ? "21" : "9", "With a nominee, the bank may not ask for an indemnity bond.", "drop the request for an indemnity bond") : c.nominee === "no" ? yes(c.locker ? "25" : "10(a)", `With no nominee, this is on RBI's list. Use the standard form, Annex ${c.locker ? "I-H" : "I-C"}.`) : depends("9 and 10", "Not allowed with a nominee. Without one, it is on RBI's list.", "tell me in writing whether a nominee is registered")),
+  },
+  {
+    id: "heir-certificate", name: "A legal heir certificate",
+    asks: /legal heir (?:certificate|cert|praman)|heirship|varis(?:an)? praman|वारिस/i,
+    rule: (c) => (c.nominee === "yes" ? no(c.locker ? "18" : "9", "With a nominee, it is not among the papers the bank should ask for.", "settle the claim on the claim form, the death certificate and the nominee's identity and address proof") : c.nominee === "no" ? depends(c.locker ? "23(b)" : over(c) ? "10(b)" : "10(a)", c.locker || over(c) ? "It is one of two choices. A sworn affidavit in Annex I-E, by someone who knows the family, does the same job." : "It is one of two choices. A declaration in Annex I-E, by someone who knows the family, does the same job.", "accept Annex I-E, signed by an independent person who knows the family, in its place") : depends("9 and 10", "Not needed with a nominee. Without one, it is one of two choices.", "tell me in writing whether a nominee is registered")),
+  },
+  {
+    id: "all-heirs", name: "Signatures from every heir",
+    asks: /(?:all|every|sabhi|saare|sab) (?:the )?(?:legal )?(?:heirs?|family members?|children|bachche|varis|waris)|no[- ]?objection|\bnoc\b|disclaimer|सभी (?:वारिस|बच्चे)/i,
+    rule: (c) => (c.nominee === "yes" ? no("9", "With a nominee, the other heirs do not have to sign. The nominee receives the money on behalf of the heirs, whose own rights stay as they are.", "settle the claim with the nominee") : c.nominee === "no" ? yes("10(a)", "Heirs who are not claiming sign a no-objection letter, Annex I-D. Heirs who are claiming sign the claim form.") : depends("9 and 10", "Not needed with a nominee. Without one, heirs who are not claiming sign Annex I-D.", "tell me in writing whether a nominee is registered")),
+  },
+  {
+    id: "branch", name: "Only the home branch",
+    asks: /(?:home|base|parent|same|own|original|concerned|mother|main) branch|branch where|jis branch|usi branch|wahi branch|(?:apni|apne) branch|go to (?:the|your) .{0,20}branch|उसी शाखा|मूल शाखा/i,
+    rule: () => no("29", "You may hand in the claim at any branch of the bank, and it must give you an acknowledgment.", "accept the claim at this branch and acknowledge it"),
+  },
+  {
+    id: "receipt", name: "No written acknowledgment",
+    asks: /(?:no|not|cannot|can't|won't|dont|don't|nahi|without) .{0,40}(?:receipt|acknowledg|in writing|written|likh ?kar|likhit)|(?:receipt|acknowledg\w*|likh ?kar|likhit) .{0,25}(?:nahi|not|no)|रसीद नहीं/i,
+    rule: () => no("29", "The bank must acknowledge the claim, list in writing any paper that is missing, and confirm in writing once it has them all.", "give me a written acknowledgment, with a list of anything that is missing"),
+  },
+  {
+    id: "wait", name: "A wait of more than 15 days", asks: DAYS,
+    when: (text) => daysIn(text) > 15 && !/(?:last|past|pichhle|within|andar|before|for the) *$/i.test(text.slice(0, DAYS.exec(text).index)),
+    rule: (c, text) => (c.locker ? no("32 and 34", "Once the bank has every paper, it has 15 calendar days to fix a day to open the locker. After that it owes you ₹5,000 for each day of delay.", "fix a day to open the locker within 15 calendar days") : no("31 and 33", `Once the bank has every paper, it has 15 calendar days to settle, not ${daysIn(text)}. If the delay is its fault, it must pay interest of at least the Bank Rate plus 4% a year.`, "settle the claim within 15 calendar days of receiving all the documents")),
+  },
+  {
+    id: "penalty", name: "A penalty for closing a fixed deposit early",
+    asks: /penal|penalty|charge.{0,25}(?:premature|break|early)|premature|(?:fd|fixed deposit).{0,40}(?:maturity|mature|cannot be (?:closed|broken)|lock)|todne|जुर्माना/i,
+    rule: () => no("13", "After a depositor's death, a fixed deposit can be closed early without a penalty, even in a lock-in period. RBI requires banks to put this in the account opening form.", "close the deposit without a penal charge"),
+  },
+  {
+    id: "too-late", name: "It is too late to claim",
+    asks: /too late|time[- ]barred|time limit (?:is |has )?(?:over|passed|expired)|claim (?:has )?expired|deadline (?:has )?passed|bahut (?:late|der)|der ho gayi|samay (?:nikal|khatam)|देर हो/i,
+    rule: () => ({ ...no("", "There is no last date for a family to claim a bank deposit. Even money moved to RBI's fund after ten years can still be claimed through the bank.", "accept the claim"), source: "yourMoney" }),
+  },
+  {
+    id: "stamp", name: "Stamp paper or a notary",
+    asks: /stamp paper|notari|notary|affidavit|शपथ ?पत्र|हलफनामा|halafnama/i,
+    rule: (c) => (c.nominee === "yes" ? no(c.locker ? "18" : "9", "With a nominee, neither is on the list of papers.", "settle the claim on the listed papers") : c.nominee === "no" && within(c) && !c.locker ? depends("10(a)", `Up to ${LIMIT(c)}, the statement about the heirs is a signed declaration. It does not have to be sworn. State stamp duty can still apply to the indemnity bond.`, "accept the declaration in Annex I-E without a sworn affidavit") : c.nominee === "no" ? yes(c.locker ? "23(b)" : "10(b)", "Here the statement about the heirs has to be a sworn affidavit, unless you bring a legal heir certificate.") : depends("9 and 10", "Not needed with a nominee.", "tell me in writing whether a nominee is registered")),
+  },
+];
+
+const NOT_ASKED = /(?:\bno need\b|not (?:be )?(?:needed|required|necessary)|(?:do(?:es)?n'?t|do(?:es)? not|will not|won't) (?:need|require|ask|insist)|without (?:a |any |the )?$|zaroorat nahi|zarurat nahi|nahi chahiye|नहीं चाहिए|ज़?रूरत नहीं)/i;
+const sentences = (text) => String(text).slice(0, 4000).split(/(?<=[.!?।;])\s+|\n+/).map((s) => s.trim()).filter(Boolean);
+
+/**
+ * @param {string} said  What the bank said or wrote.
+ * @param {{nominee, amount, cooperative, will, dispute, locker}} about
+ * @returns {{points: Array, outside: boolean}}  One point for each thing the bank asked for.
+ */
+export function checkBank(said, about = {}) {
+  const c = { nominee: "unsure", amount: "unsure", cooperative: false, will: false, dispute: false, locker: /locker|लॉकर/i.test(said), ...about };
+  // PPF and similar schemes are run by banks, but RBI's directions leave them out.
+  const outside = /\b(ppf|scss|senior citizens? sav|sukanya|ssy|nsc|kisan vikas)\b/i.test(said);
+  const points = [];
+  if (outside) return { points, outside, about: c };
+  for (const line of sentences(said)) {
+    for (const r of RULES) {
+      const m = r.asks.exec(line);
+      if (!m || (r.when && !r.when(line)) || points.some((p) => p.id === r.id)) continue;
+      const clause = line.split(/,| but | and | lekin | par |।/i).find((part) => r.asks.test(part)) ?? line;
+      if (r.id !== "receipt" && NOT_ASKED.test(clause)) continue;
+      points.push({ id: r.id, name: r.name, quote: line.slice(0, 220), ...r.rule(c, line) });
+    }
+  }
+  return { points, outside, about: c };
+}
+
+/** A polite letter that quotes the rule for each demand the bank should not make. */
+export function replyToBank(points, today) {
+  const wrong = points.filter((p) => p.ask);
+  if (!wrong.length) return "";
+  return [
+    today, "", "To: The Branch Manager", "Subject: Documents asked for in a deceased customer's claim", "",
+    "Thank you for your reply. Please look again at the points below. They refer to the Reserve Bank of India (Settlement of Claims in respect of Deceased Customers of Banks) Directions, 2025 (RBI/2025-26/82, 26 September 2025).", "",
+    ...wrong.flatMap((p, i) => [`${i + 1}. ${p.name}. ${p.para ? `Paragraph ${p.para}: ` : ""}${p.says.replace(/\byou\b/g, "the claimant").replace(/\bYou\b/, "The claimant")}`, `   Please ${p.ask}.`, ""]),
+    "If you still need this, please tell me in writing which paragraph allows it. If this is not resolved within 30 days, I can take it to the RBI Ombudsman.", "", "[your name]",
+  ].join("\n");
+}
+
+export const RULE_LINKS = { rbi: SOURCES.rbi, ombudsman: SOURCES.ombudsman, yourMoney: SOURCES.yourMoney };

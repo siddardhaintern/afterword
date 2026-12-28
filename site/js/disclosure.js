@@ -21,6 +21,7 @@ const ALLOWED = {
   bank: [...BASE, "registrationNo"],
   insurance: [...BASE, "registrationNo"],
   epf: [...BASE, "registrationNo"],
+  ...Object.fromEntries(["cover", "employer", "fund", "shares", "pension", "savings", "general", "locker", "loan"].map((k) => [k, [...BASE, "registrationNo"]])),
   tax: ["personName", "diedOn", "yourName", "relation", "ref"],
   aadhaar: ["personName", "diedOn", "registrationNo", "ref"],
   mobile: ["personName", "yourName", "relation", "yourPhone", "ref"],

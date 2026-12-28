@@ -5,16 +5,18 @@
       "name": "afterword",
       "front_man": "afterword_guide",
       "hocon": "./afterword.network.json",
-      "description": "Tell me who needs to know, and I will put it in a safe order with the papers for each.",
+      "description": "I explain what a bank statement shows a family can claim after a death, what a bank may ask for, and the safe order to do it all.",
       "tags": [
         "bereavement",
         "india"
       ],
       "sample_queries": [
+        "What did you find in the statement?",
+        "The bank wants a succession certificate, but there is a nominee. Is that allowed?",
         "My father died last week. He had an account at Sahyadri Bank with no nominee, and a Nila Mobile number. What do I do first?",
         "Can I cancel a phone number straight away after someone dies?",
         "What does Sahyadri Bank need if there is no nominee?",
-        "Which facts will each organisation learn from its letter?",
+        "Someone called saying they will release my father's insurance if I pay a fee. Is it real?",
         "Can you email the bank for me?"
       ]
     }
@@ -25,7 +27,8 @@
     "byok_router": "https://api.otari.ai/api/v1"
   },
   "allowed_peers": [
-    "http://localhost:8081"
+    "http://localhost:8081",
+    "https://mrityunjay1199.github.io"
   ],
   "peer_policy": {
     "mode": "closed",
@@ -77,6 +80,9 @@
       "set_date_of_death",
       "add_organisation",
       "update_organisation",
+      "get_statement_finds",
+      "check_bank_demand",
+      "explain_statement_line",
       "get_plan",
       "check_step",
       "mark_step_done",

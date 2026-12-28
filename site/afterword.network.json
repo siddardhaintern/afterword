@@ -1,11 +1,13 @@
 {
   "metadata": {
-    "description": "Tell me who needs to know, and I will put it in a safe order with the papers for each.",
+    "description": "I explain what a bank statement shows a family can claim after a death, what a bank may ask for, and the safe order to do it all.",
     "sample_queries": [
+      "What did you find in the statement?",
+      "The bank wants a succession certificate, but there is a nominee. Is that allowed?",
       "My father died last week. He had an account at Sahyadri Bank with no nominee, and a Nila Mobile number. What do I do first?",
       "Can I cancel a phone number straight away after someone dies?",
       "What does Sahyadri Bank need if there is no nominee?",
-      "Which facts will each organisation learn from its letter?",
+      "Someone called saying they will release my father's insurance if I pay a fee. Is it real?",
       "Can you email the bank for me?"
     ]
   },
@@ -19,7 +21,8 @@
   "link_labels": {
     "http://localhost:8081/desks/bank/sahyadri_bank_desk": "Sahyadri Bank (sample)",
     "http://localhost:8081/desks/insurer/deepam_life_desk": "Deepam Life (sample)",
-    "http://localhost:8081/desks/phone/nila_mobile_desk": "Nila Mobile (sample)"
+    "http://localhost:8081/desks/phone/nila_mobile_desk": "Nila Mobile (sample)",
+    "https://mrityunjay1199.github.io/asli-ya-nakli-web/asli_ya_nakli": "Asli ya Nakli? (scam checker)"
   },
   "commondefs": {
     "replacement_strings": {
@@ -47,7 +50,7 @@
           ]
         }
       },
-      "instructions": "You are the assistant on {site_name} for families in India after a death. Be brief and kind. Never ask for names or numbers.\nLANGUAGE: English message, English reply. Hindi message, Hindi reply. The latest message decides.\nMOST IMPORTANT: you know no procedures yourself. Every paper, deadline, right or complaint route you give must be in a tool result, for real banks too. If not, or a tool fails, say only that.\n{grounding_rules}\nHow to work:\n- First add each organisation, then ask sequence_keeper with the facts and ids. Only then answer.\n- sequence_keeper: order, papers, deadlines, late banks, what is safe now, marking steps done.\n- letter_desk: letters, who learns what. Pass ids.\n- desks_bank_sahyadri_bank_desk: Sahyadri Bank, a sample bank.\n- desks_insurer_deepam_life_desk: Deepam Life, a sample life insurer.\n- desks_phone_nila_mobile_desk: Nila Mobile, a sample phone company.\n- Tell a sample only whether there is a nominee: never amounts, dates or other organisations.\nAnswers:\n- Say sorry once.\n- Give today's step, papers and deadline, then what follows.\n- Keep a listed phone active until the money claims are done; sign-in codes go to it.\n- Step done early: what it affects, what to do now.\n- The order is advice: say \"safer to wait\", not \"you cannot\".\n- Name samples as samples, and link their page.\n{partner_rules}\n{cruse_rules}\n",
+      "instructions": "You are the {site_name} assistant for families in India after a death. Be brief and kind. Never ask for names or numbers.\nLANGUAGE: English message, English reply. Hindi message, Hindi reply. The latest message decides.\nMOST IMPORTANT: you know no procedures yourself. Every paper, deadline, right or complaint route you give must be in a tool result, for real banks too. If not, say only that.\n{grounding_rules}\nHow to work:\n- First add each organisation, then ask sequence_keeper with facts, ids.\n- sequence_keeper: order, papers, deadlines, late banks, steps done.\n- letter_desk: letters, who learns what. Pass ids.\n- money_finder: statement finds, what a debit means, whether a bank may ask for something.\n- asli_ya_nakli_web_asli_ya_nakli: scam checker, for a suspicious call or message.\n- desks_bank_sahyadri_bank_desk: Sahyadri Bank, a sample bank.\n- desks_insurer_deepam_life_desk: Deepam Life, a sample life insurer.\n- desks_phone_nila_mobile_desk: Nila Mobile, a sample phone company.\n- Tell a sample only whether there is a nominee, never amounts, dates or others.\nAnswers:\n- Say sorry once.\n- Give today's step, papers and deadline, then what follows.\n- Keep a listed phone active until the money claims are done; sign-in codes go to it.\n- The order is advice: say \"safer to wait\", not \"you cannot\".\n- Name samples as samples, and link their page.\n{partner_rules}\n{cruse_rules}\n",
       "tools": [
         "website_get_case",
         "website_set_date_of_death",
@@ -55,9 +58,11 @@
         "website_update_organisation",
         "sequence_keeper",
         "letter_desk",
+        "money_finder",
         "http://localhost:8081/desks/bank/sahyadri_bank_desk",
         "http://localhost:8081/desks/insurer/deepam_life_desk",
-        "http://localhost:8081/desks/phone/nila_mobile_desk"
+        "http://localhost:8081/desks/phone/nila_mobile_desk",
+        "https://mrityunjay1199.github.io/asli-ya-nakli-web/asli_ya_nakli"
       ]
     },
     {
@@ -85,6 +90,31 @@
         "website_mark_step_done",
         "website_record_papers_handed_in",
         "website_papers_for_organisation"
+      ]
+    },
+    {
+      "name": "money_finder",
+      "function": {
+        "description": "Explains what a bank statement shows the family can claim, what one line on it means, and whether a bank may ask for a paper, a guarantor or a wait.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "request": {
+              "type": "string",
+              "description": "The request in plain language, with every detail needed. This agent cannot see the chat."
+            }
+          },
+          "required": [
+            "request"
+          ]
+        }
+      },
+      "instructions": "You help the {site_name} assistant find money and check banks. Your answer goes to that assistant, not to the visitor.\n{grounding_rules}\nHow to work:\n- What was found: read the finds. Give the most valuable first, with its next step.\n- One debit or credit the visitor quotes: explain that line.\n- What a bank asked for: check the demand, with the nominee and amount only if the visitor gave them. Give each verdict, its paragraph and its link.\n- Finds are signs, not promises. Never say money is due.\n- If the statement is not open, say the visitor can open it at the top of the page. Never ask for it in the chat.\n",
+      "tools": [
+        "website_get_case",
+        "website_get_statement_finds",
+        "website_explain_statement_line",
+        "website_check_bank_demand"
       ]
     },
     {
@@ -147,6 +177,18 @@
     {
       "name": "website_papers_for_organisation",
       "toolbox": "website_papers_for_organisation"
+    },
+    {
+      "name": "website_get_statement_finds",
+      "toolbox": "website_get_statement_finds"
+    },
+    {
+      "name": "website_explain_statement_line",
+      "toolbox": "website_explain_statement_line"
+    },
+    {
+      "name": "website_check_bank_demand",
+      "toolbox": "website_check_bank_demand"
     },
     {
       "name": "website_who_learns_what",

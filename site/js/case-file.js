@@ -59,7 +59,7 @@ export class CaseFile {
   add({ type, label = "", nominee = "unsure", amount = "unsure", cooperative = false, ref = "" }) {
     if (!TYPES[type]) return refuse("Choose a kind of organisation from the list.", "type");
     if (!NOMINEE.includes(nominee) || !AMOUNT.includes(amount)) return refuse("Choose an answer from the list.", "nominee");
-    if (this.data.items.length >= 20) return refuse("This page handles up to 20 organisations.");
+    if (this.data.items.length >= 30) return refuse("This page handles up to 30 organisations.");
     if (["epf", "tax", "aadhaar"].includes(type) && this.data.items.some((i) => i.type === type)) return refuse(`${TYPES[type].name} is already on the list.`, "type");
     const item = { id: `org-${this.nextId++}`, type, label: label.trim().slice(0, 60) || TYPES[type].name, nominee, amount, cooperative: Boolean(cooperative), ref: String(ref).trim().slice(0, 30) };
     this.data.items.push(item);

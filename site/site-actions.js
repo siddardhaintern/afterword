@@ -1,5 +1,6 @@
 // The page's own functions, offered to the agents. The rules live in js/case-file.js.
 import { App } from "./js/page.js";
+import { bankDemandAction, statementLineAction } from "./js/money-actions.js";
 import { papersAction } from "./js/papers-action.js";
 import { AMOUNT, NOMINEE, TYPES } from "./js/rules.js";
 
@@ -34,6 +35,11 @@ const ACTIONS = [
     inputSchema: object({ id: ORG, nominee: NOM, amount: AMT, cooperative: COOP }, ["id"]),
     description: "Change what is known about an organisation already on the list. Call it only when the visitor gives new facts.",
     execute: ({ id, ...changes }) => file().update(id, changes),
+  },
+  {
+    name: "get_statement_finds", effect: "read", inputSchema: object(),
+    description: "Read what the page found in the bank statement the visitor opened: the kind of claim, what to do next and the source. The statement's lines, dates and amounts are not included. Call it when the visitor asks what was found, what a find means, or whether money was missed.",
+    execute: () => App.page.money.forAgents(),
   },
   {
     name: "get_plan", effect: "read", inputSchema: object(),
@@ -74,5 +80,5 @@ const ACTIONS = [
 ];
 
 export function registerActions(actions) {
-  for (const action of [...ACTIONS, papersAction()]) actions.register(action);
+  for (const action of [...ACTIONS, papersAction(), bankDemandAction(), statementLineAction()]) actions.register(action);
 }

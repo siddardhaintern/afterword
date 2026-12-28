@@ -9,6 +9,8 @@ const AGENTS = {
   sahyadri_bank_desk: "Sahyadri Bank's own assistant",
   deepam_life_desk: "Deepam Life's own assistant",
   nila_mobile_desk: "Nila Mobile's own assistant",
+  money_finder: "The money finder",
+  asli_ya_nakli: "Asli ya Nakli's own assistant",
 };
 const DID = {
   website_get_case: "read your list",
@@ -20,6 +22,11 @@ const DID = {
   website_mark_step_done: "marked a step as done",
   website_record_papers_handed_in: "started the bank's 15 days",
   website_papers_for_organisation: "looked up the papers",
+  website_get_statement_finds: "read what was found in the statement",
+  website_check_bank_demand: "checked the bank's demand against RBI's rules",
+  website_explain_statement_line: "worked out what that line means",
+  website_check_message: "checked the message against its rules",
+  website_get_report_steps: "looked up how to report it",
   website_open_draft_letter: "opened a letter for you to read",
   website_who_learns_what: "checked what the letter may say",
   website_release_letter: "asked you to release a letter",

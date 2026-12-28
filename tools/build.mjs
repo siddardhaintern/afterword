@@ -16,6 +16,8 @@ const local = !process.argv.includes("--base");
 const base = address("--base", "http://127.0.0.1:8080/");
 const desks = address("--desks", local ? "http://localhost:8081/" : base);
 const PROTOCOL = "nsdeploy";
+// Another team's live site in this challenge. It checks suspicious messages, which bereaved families often get.
+const SCAM = { url: "https://mrityunjay1199.github.io/asli-ya-nakli-web/asli_ya_nakli", name: "Asli ya Nakli?", page: "https://mrityunjay1199.github.io/asli-ya-nakli-web/" };
 const SKILL = "vendor/agentify-website";
 const template = readFileSync(`${SKILL}/templates/network.hocon`, "utf8");
 const shared = (key) => template.match(new RegExp(`"${key}": """([\\s\\S]*?)"""`))[1];
@@ -122,27 +124,34 @@ async function buildDesk(d) {
 async function buildMain() {
   const url = (d) => `${desks}desks/${d.id}/${d.network}`;
   const tool = Object.fromEntries(DESKS.map((d) => [d.id, new URL(url(d)).pathname.slice(1).replace(/[^A-Za-z0-9_-]+/g, "_")]));
+  const scamTool = new URL(SCAM.url).pathname.slice(1).replace(/[^A-Za-z0-9_]+/g, "_");
   const read = "get_case";
-  const samples = ["My father died last week. He had an account at Sahyadri Bank with no nominee, and a Nila Mobile number. What do I do first?", "Can I cancel a phone number straight away after someone dies?", "What does Sahyadri Bank need if there is no nominee?", "Which facts will each organisation learn from its letter?", "Can you email the bank for me?"];
-  const description = "Tell me who needs to know, and I will put it in a safe order with the papers for each.";
-  const tools = ["get_case", "set_date_of_death", "add_organisation", "update_organisation", "get_plan", "check_step", "mark_step_done", "record_papers_handed_in", "papers_for_organisation", "who_learns_what", "open_draft_letter", "release_letter"];
+  const samples = ["What did you find in the statement?", "The bank wants a succession certificate, but there is a nominee. Is that allowed?", "My father died last week. He had an account at Sahyadri Bank with no nominee, and a Nila Mobile number. What do I do first?", "Can I cancel a phone number straight away after someone dies?", "What does Sahyadri Bank need if there is no nominee?", "Someone called saying they will release my father's insurance if I pay a fee. Is it real?", "Can you email the bank for me?"];
+  const description = "I explain what a bank statement shows a family can claim after a death, what a bank may ask for, and the safe order to do it all.";
+  const tools = ["get_case", "set_date_of_death", "add_organisation", "update_organisation", "get_statement_finds", "check_bank_demand", "explain_statement_line", "get_plan", "check_step", "mark_step_done", "record_papers_handed_in", "papers_for_organisation", "who_learns_what", "open_draft_letter", "release_letter"];
   const rules = grounding(read, "send or file anything; check a balance, policy or claim; give legal or tax advice; or see names and numbers.");
   write("site/afterword.hocon", network({
     description, samples, site: "Afterword",
-    labels: Object.fromEntries(DESKS.map((d) => [url(d), `${d.name} (sample)`])),
+    labels: { ...Object.fromEntries(DESKS.map((d) => [url(d), `${d.name} (sample)`])), [SCAM.url]: `${SCAM.name} (scam checker)` },
     strings: { grounding_rules: rules, partner_rules: shared("partner_rules").replaceAll("website_<read_action>", `website_${read}`), cruse_rules: shared("cruse_rules") },
     agents: [
       {
         name: "afterword_guide",
         does: "Helps a family in India after a death: records who must be told, and explains the order, papers and privacy.",
-        says: `You are the assistant on {site_name} for families in India after a death. Be brief and kind. Never ask for names or numbers.\nLANGUAGE: English message, English reply. Hindi message, Hindi reply. The latest message decides.\nMOST IMPORTANT: you know no procedures yourself. Every paper, deadline, right or complaint route you give must be in a tool result, for real banks too. If not, or a tool fails, say only that.\n{grounding_rules}\nHow to work:\n- First add each organisation, then ask sequence_keeper with the facts and ids. Only then answer.\n- sequence_keeper: order, papers, deadlines, late banks, what is safe now, marking steps done.\n- letter_desk: letters, who learns what. Pass ids.\n${DESKS.map((d) => `- ${tool[d.id]}: ${d.name}, a sample ${d.kind}.`).join("\n")}\n- Tell a sample only whether there is a nominee: never amounts, dates or other organisations.\nAnswers:\n- Say sorry once.\n- Give today's step, papers and deadline, then what follows.\n- Keep a listed phone active until the money claims are done; sign-in codes go to it.\n- Step done early: what it affects, what to do now.\n- The order is advice: say "safer to wait", not "you cannot".\n- Name samples as samples, and link their page.\n{partner_rules}\n{cruse_rules}\n`,
-        tools: ["website_get_case", "website_set_date_of_death", "website_add_organisation", "website_update_organisation", "sequence_keeper", "letter_desk", ...DESKS.map(url)],
+        says: `You are the {site_name} assistant for families in India after a death. Be brief and kind. Never ask for names or numbers.\nLANGUAGE: English message, English reply. Hindi message, Hindi reply. The latest message decides.\nMOST IMPORTANT: you know no procedures yourself. Every paper, deadline, right or complaint route you give must be in a tool result, for real banks too. If not, say only that.\n{grounding_rules}\nHow to work:\n- First add each organisation, then ask sequence_keeper with facts, ids.\n- sequence_keeper: order, papers, deadlines, late banks, steps done.\n- letter_desk: letters, who learns what. Pass ids.\n- money_finder: statement finds, what a debit means, whether a bank may ask for something.\n- ${scamTool}: scam checker, for a suspicious call or message.\n${DESKS.map((d) => `- ${tool[d.id]}: ${d.name}, a sample ${d.kind}.`).join("\n")}\n- Tell a sample only whether there is a nominee, never amounts, dates or others.\nAnswers:\n- Say sorry once.\n- Give today's step, papers and deadline, then what follows.\n- Keep a listed phone active until the money claims are done; sign-in codes go to it.\n- The order is advice: say "safer to wait", not "you cannot".\n- Name samples as samples, and link their page.\n{partner_rules}\n{cruse_rules}\n`,
+        tools: ["website_get_case", "website_set_date_of_death", "website_add_organisation", "website_update_organisation", "sequence_keeper", "letter_desk", "money_finder", ...DESKS.map(url), SCAM.url],
       },
       {
         name: "sequence_keeper",
         does: "Knows the safe order of steps, the papers and deadlines, and what goes wrong if a step is done too early. Can mark a step done.",
         says: "You help the {site_name} assistant with the order of steps after a death. Your answer goes to that assistant, not to the visitor.\n{grounding_rules}\nHow to work:\n- For any question about doing, closing or cancelling something, now or already, read the plan, then check that step.\n- For papers in general, or when another site asks and there is no plan to read, look up the papers for that kind of organisation.\n- Say which points are published procedure and which are only Afterword's advice.\n- Copy deadlines, waiting times and the reasons for the order exactly. Add nothing from your own knowledge.\n- When the visitor has already done a step, pass on all of its ifAlreadyDone text.\n- For a late bank, first record the day it had every paper, then say whether it is late and by how much.\n- Return short plain text: what to do next, its papers and its deadline. If a detail is missing, change nothing and say what is missing.\n",
         tools: ["website_get_case", "website_get_plan", "website_check_step", "website_mark_step_done", "website_record_papers_handed_in", "website_papers_for_organisation"],
+      },
+      {
+        name: "money_finder",
+        does: "Explains what a bank statement shows the family can claim, what one line on it means, and whether a bank may ask for a paper, a guarantor or a wait.",
+        says: "You help the {site_name} assistant find money and check banks. Your answer goes to that assistant, not to the visitor.\n{grounding_rules}\nHow to work:\n- What was found: read the finds. Give the most valuable first, with its next step.\n- One debit or credit the visitor quotes: explain that line.\n- What a bank asked for: check the demand, with the nominee and amount only if the visitor gave them. Give each verdict, its paragraph and its link.\n- Finds are signs, not promises. Never say money is due.\n- If the statement is not open, say the visitor can open it at the top of the page. Never ask for it in the chat.\n",
+        tools: ["website_get_case", "website_get_statement_finds", "website_explain_statement_line", "website_check_bank_demand"],
       },
       {
         name: "letter_desk",
@@ -152,9 +161,9 @@ async function buildMain() {
       },
     ],
   }));
-  write("site/agent-manifest.json", manifest({ brand: "Afterword", network: "afterword", front: "afterword_guide", description, samples, tools, peers: [new URL(desks).origin] }));
+  write("site/agent-manifest.json", manifest({ brand: "Afterword", network: "afterword", front: "afterword_guide", description, samples, tools, peers: [new URL(desks).origin, new URL(SCAM.url).origin] }));
   write("site/links.json", { version: 1, networks: { afterword: {} } });
-  write("site/js/partners.js", `// Written by tools/build.mjs.\nexport const PARTNERS = ${JSON.stringify(DESKS.map((d) => ({ name: d.name, kind: `sample ${d.kind}`, page: `${desks}desks/${d.id}/` })), null, 2)};\n`);
+  write("site/js/partners.js", `// Written by tools/build.mjs.\nexport const PARTNERS = ${JSON.stringify(DESKS.map((d) => ({ name: d.name, kind: `sample ${d.kind}`, page: `${desks}desks/${d.id}/` })).concat({ name: SCAM.name, kind: "scam checker by another team", page: SCAM.page }), null, 2)};\n`);
   const list = DESKS.map((d) => `<li><a href="${desks}desks/${d.id}/">${d.name}</a>, a sample ${d.kind}</li>`).join("");
   write("site/index.html", readFileSync("site/index.html", "utf8").replace(/<ul>(<!--DESKS-->)[\s\S]*?<\/ul>/, `<ul>$1${list}</ul>`));
   await build("site", "afterword");

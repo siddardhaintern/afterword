@@ -15,6 +15,15 @@ export function daysBetween(from, to) {
 const TITLES = {
   bank: (i) => `Claim the money at ${i.label}`,
   insurance: (i) => `Claim the policy at ${i.label}`,
+  cover: (i) => `Claim the ₹2 lakh cover: ${i.label}`,
+  employer: (i) => `Ask ${i.label === TYPES.employer.name ? "the employer" : i.label} for what is owed`,
+  fund: (i) => `Claim the investment at ${i.label}`,
+  shares: (i) => `Claim the shares: ${i.label}`,
+  pension: (i) => `Claim or continue the pension account: ${i.label}`,
+  savings: (i) => `Claim the savings: ${i.label}`,
+  general: (i) => `Check the policy at ${i.label}`,
+  locker: (i) => `Open the locker at ${i.label}`,
+  loan: (i) => `Ask ${i.label} if the loan was insured`,
   epf: () => "Claim provident fund, pension and insurance from EPFO",
   tax: () => "Register as legal heir with Income Tax",
   aadhaar: () => "Report the death to Aadhaar",
@@ -47,7 +56,7 @@ export function buildPlan(theCase, today) {
     kind: "advice",
   });
   const money = items.filter((i) => TYPES[i.type].money);
-  const rank = ["bank", "insurance", "epf", "tax", "aadhaar", "mobile"];
+  const rank = ["cover", "bank", "insurance", "employer", "epf", "locker", "fund", "shares", "pension", "savings", "general", "loan", "tax", "aadhaar", "mobile"];
   const sorted = [...items].sort((a, b) => rank.indexOf(a.type) - rank.indexOf(b.type));
   for (const item of sorted) {
     const needs = [certificate];
