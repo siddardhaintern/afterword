@@ -37,7 +37,9 @@ The host must send `Access-Control-Allow-Origin: *` on the public JSON files. Ru
 | `site/js/plan.js` | Order, deadlines, and "what if I do this now?" |
 | `site/js/disclosure.js` | Which facts each letter may contain |
 | `site/need-to-know/` | The reusable tool behind it, with a live demo page. `partner-gate.js` stops a request to another site that says too much |
-| `site/js/listen.js` | Reads one plain sentence into the plan, without AI |
+| `site/js/listen.js` | Turns what the reader finds into proper names and a plan, with fixed patterns as a fallback |
+| `site/js/reader.js`, `site/reader-*.bin` | Two small neural networks we trained, which vote and read the sentence on the visitor's device |
+| `training/` | How the reader was trained and tested, with its data sources |
 | `site/js/trail.js` | Shows which assistant asked which, and checks every AI request for private facts |
 | `site/js/steady-model.js` | Keeps answering when a free model is busy or at its limit |
 | `site/recording.json` | A real conversation, for visitors without a key |
@@ -61,4 +63,4 @@ Other agentic sites can call `afterword` for general rules (`papers_for_organisa
 - General information, not legal advice. It assumes no will and no dispute between heirs.
 
 ## Licence
-MIT, see `LICENSE`. `vendor/` and `site/runtime/` come from the challenge repository under Apache 2.0.
+MIT, see `LICENSE`. `site/banks.json` comes from Razorpay's [IFSC registry](https://github.com/razorpay/ifsc), MIT. The reader's other data sources are credited in `training/README.md`. `vendor/` and `site/runtime/` come from the challenge repository under Apache 2.0.

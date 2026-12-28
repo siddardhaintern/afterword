@@ -1,0 +1,60 @@
+appa had account in Catholic Syrian Bank and his mobile was BSNL | bank:csb mobile:bsnl
+Papa ke do khate the, ek Bank of Baroda me aur ek Suryoday me | bank:baroda bank:suryoday
+my mom had LIC, nominee is dad, and an account in UCO bank with no nominee | insurance:lic(yes) bank:uco(no)
+SVC co-operative bank fixed deposit, nominee not given | bank:svc(no)
+दादाजी का सेंट्रल बैंक में खाता था और नॉमिनी नहीं था | bank:central(no)
+माँ का मोबाइल एयरटेल का था, आधार भी बंद करना है | mobile:airtel aadhaar:
+Husband's salary account was in Yes Bank, he also had a PNB MetLife policy | bank:yes insurance:pnb met
+hsbc account and canara hsbc life insurance | bank:hsbc insurance:canara hsbc
+Future Generali policy hai, nominee beta hai | insurance:future generali(yes)
+adhaar card, pancard, ration card | aadhaar: tax:
+DCB me savings tha, nominee ka naam nahi dala tha | bank:dcb(no)
+the money is with Janata Sahakari Bank Pune | bank:janata
+Au small finance bank acct, idea sim card | bank:au mobile:vi
+bua ki India First Life policy thi | insurance:indiafirst
+Her epf is stuck and the income tax refund has not come | epf: tax:
+We asked at SBI but he had no account there. His account is at Nainital Bank. | bank:nainital
+No LIC. No PF. One account in Bank of India. | bank:bank of india
+My father was an LIC agent. He banked with Andhra Pradesh Grameena Vikas Bank. | bank:andhra
+He retired from State Bank of India. His own savings were in Tamil Nadu Grama Bank. | bank:tamil nadu grama
+Someone from the bank rang my phone about a loan offer | 
+Thank you for making this | 
+What papers do I need after a death? | 
+Chacha ji ka number jio tha, bank kotak | mobile:jio bank:kotak
+kotak mahndra bank and icci bank, both nominee is me | bank:kotak(yes) bank:icici(yes)
+hdcf bank, nominee not there | bank:hdfc(no)
+stat bank of india passbook mila hai | bank:state bank
+vodaphone number and sbi lyf insurance | mobile:vi insurance:sbi life
+There are two policies, Reliance Nippon and Aditya Birla Sun Life | insurance:reliance nippon insurance:aditya birla
+aditya birla sun life policy me nominee mummy, idfc me koi nominee nahi | insurance:aditya birla(yes) bank:idfc(no)
+Account at ESAF, don't know about nominee | bank:esaf
+the nominee for the federal bank account is my sister | bank:federal(yes)
+no nominee on the Jana Small Finance Bank deposit | bank:jana(no)
+baba had provident fund from the railways and an account in Bank of Maharashtra | epf: bank:maharashtra
+Tata AIA term plan, tata play dish connection | insurance:tata aia
+पीएफ का पैसा और आईसीआईसीआई बैंक का खाता | epf: bank:icici
+पति का एचडीएफसी बैंक में खाता, नॉमिनी मेरा बेटा है | bank:hdfc(yes)
+बीएसएनएल नंबर और भारतीय स्टेट बैंक | mobile:bsnl bank:state bank
+कोटक बैंक में पैसे हैं पर नॉमिनी का पता नहीं | bank:kotak
+जीवन बीमा था, कंपनी याद नहीं | insurance:
+mera bhai gaya, uska airtel payments bank me paisa hai | bank:airtel payments
+Her pension came to Indian Overseas Bank. Phone on Jio. She had no insurance. | bank:indian overseas mobile:jio
+standard chartered account, citi bank card closed years ago | bank:standard chartered
+Fino payments bank khata aur aadhar | bank:fino aadhaar:
+Prathama UP Gramin Bank mein kisan khata tha nominee patni | bank:prathama(yes)
+Mother held deposits in Greater Bombay Cooperative Bank and Bharat Bank | bank:greater bombay bank:bharat
+Kerala Gramin bank and Kerala Bank | bank:kerala gramin bank:kerala
+he had icici pru policy and icici account, nominee only in the policy | insurance:icici pru(yes) bank:icici(no)
+sud life ki policy, canara bank ka khata, vi number | insurance:sud bank:canara mobile:vi
+Phone bill is on Airtel postpaid and he paid tax with his PAN | mobile:airtel tax:
+i am his nominee at Equitas | bank:equitas(yes)
+nobody is nominee in Punjab and Sind Bank | bank:punjab(no)
+the policy from Ageas Federal and pf from his factory | insurance:ageas epf:
+J&K Bank account, nominee is his wife | bank:jammu(yes)
+mausi ka khata Dena Bank me tha ab Bank of Baroda ho gaya | bank:baroda
+do you store my aadhaar? | 
+Dad's SIM is Jio and his Karnataka Vikas Grameena Bank passbook is with me | mobile:jio bank:karnataka vikas
+Bandhan Life policy, Bandhan Bank account | insurance:bandhan bank:bandhan
+Mummy ka LIC tha. Nominee main hoon. Bank Union Bank hai, usme nominee nahi. | insurance:lic(yes) bank:union(no)
+The pan shop owner owed him money | 
+We lost him on the bank holiday | 

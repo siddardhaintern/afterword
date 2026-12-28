@@ -1,0 +1,40 @@
+Hi, my dad passed away on Sunday and I am the eldest. He had his salary account in Canara Bank and I think a policy with Max Life, my mother is the nominee for the policy. | bank:canara insurance:max(yes)
+Sorry I am typing this at night. Amma's pension used to come to Indian Bank, she never put a nominee, and the BSNL landline is also in her name. | bank:indian(no) mobile:bsnl
+My husband handled everything so I don't know much, but I found a passbook from Saraswat Bank, a PAN card and his Aadhaar. | bank:saraswat tax: aadhaar:
+papa nahi rahe. unka SBI me khata tha, LIC ki do policy thi aur company ka PF bhi milna hai. nominee sab me mummy hai | bank:state bank(yes) insurance:lic(yes) epf:
+hum log gaon me rehte hai, dadaji ka paisa gramin bank me tha, koi nominee nahi | bank:(no)
+पिताजी नहीं रहे। उनका यूनियन बैंक में खाता था और वोडाफोन का नंबर था। | bank:union mobile:vi
+driving licence, voter id and passport are with us, what about his Aadhaar | aadhaar:
+gas connection and electricity bill are in his name, also a Jio number | mobile:jio
+She banked with HDFC for years but moved everything to Axis in 2020, I am the nominee there | bank:axis(yes)
+There was a fixed deposit in Shamrao Vithal, nobody was nominated | bank:svc(no)
+Two accounts, one at Federal Bank with my sister as nominee and one at CSB with none | bank:federal(yes) bank:csb(no)
+Bhaiya ka accident ho gaya. Kotak me salary aati thi. HDFC Life ka term plan tha, bhabhi nominee hai. | bank:kotak insurance:hdfc life(yes)
+his mutual funds are with a broker, the bank is ICICI | bank:icici
+He was an Infosys employee so the EPF should be big | epf:
+can you tell me if a will is needed | 
+I lost my mother and I feel numb | 
+the hospital wants its bill paid | 
+We have applied for the death certificate at the municipal office | 
+kal bank gaya tha, unhone kuch nahi bataya | 
+mera naam Bank Singh nahi hai | 
+Policy from Tata AIA, the nominee was my grandmother but she also died | insurance:tata aia
+Old Vijaya Bank passbook, it is Bank of Baroda now | bank:baroda
+FD in Bajaj Finance and savings in Punjab National Bank | bank:punjab national
+Bank of Baroda locker, nominee nahi hai, aur Airtel ka postpaid | bank:baroda(no) mobile:airtel
+Uncle's account was in Vasai Vikas Sahakari Bank and the nominee is his son Rohan | bank:vasai(yes)
+no policy that we know of, only money in Punjab and Sind Bank | bank:punjab
+acct in indusind, nominee me. acct in yes bank, nominee blank | bank:indusind(yes) bank:yes(no)
+आधार कार्ड, पैन कार्ड और राशन कार्ड | aadhaar: tax:
+माँ की टाटा एआईए पॉलिसी में मैं नॉमिनी हूँ, बैंक ऑफ इंडिया में कोई नॉमिनी नहीं | insurance:tata(yes) bank:bank of india(no)
+his number is on Vi and the OTPs still come there | mobile:vi
+we need to file his last income tax return | tax:
+Postal life insurance and an account with Kerala Gramin Bank | insurance:postal bank:kerala
+star health policy and hdfc ergo policy | insurance:star health insurance:ergo
+The account at Citizen Credit Co-operative Bank is joint with my mother, no nominee needed they said | bank:citizen
+UAN hai par password nahi pata | epf:
+he kept some cash with IDFC FIRST and some with AU | bank:idfc bank:au
+nominee is my elder brother for State Bank, for Canara nothing was filled | bank:state bank(yes) bank:canara(no)
+airtel sim chalu rakhna hai kya | mobile:airtel
+exide life ka bima, exide battery ki dukaan thi unki | insurance:exide
+Dad ran a shop, current account with City Union, GST number also there | bank:city union

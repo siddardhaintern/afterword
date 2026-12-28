@@ -1,0 +1,40 @@
+My father had a savings acount in Saraswat Bank and an lic policy, no nominee in the bank | bank:saraswat(no) insurance:lic
+papa ka SBI me khata tha, nominee mummy hai | bank:state bank(yes)
+Dad's money is in Karur Vysya and the phone was airtell | bank:karur vysya mobile:airtel
+he had adhar, pan and a jio sim | aadhaar: tax: mobile:jio
+Mummy ka canara bank mein FD tha aur nominee nahi hai | bank:canara(no)
+पिताजी का पंजाब नेशनल बैंक में खाता था | bank:punjab national
+मेरे पति की एलआईसी पॉलिसी थी, नॉमिनी मैं हूँ | insurance:lic(yes)
+He worked at a bank for thirty years. He had only a BSNL number. | mobile:bsnl
+We never opened anything at ICICI, only South Indian Bank | bank:south indian
+bank of maharastra account, nomini is my brother | bank:maharas(yes)
+She had a policy with Shriram Life and a Pramerica one too | insurance:shriram insurance:pramerica
+uska PF pending hai aur airtel ka number band karna hai | epf: mobile:airtel
+There is an account at Bandhan, another at RBL, and we dont know if there is a nominee | bank:bandhan bank:rbl
+my grandfather passed away, he left a locker and FDs with TJSB Sahakari Bank | bank:tjsb
+Nothing at any bank. Just his Aadhaar card. | aadhaar:
+hdfc life policy hai par hdfc bank account nahi tha | insurance:hdfc life
+Edelweiss Tokio insurance, nominee registered as my mother | insurance:edelweiss(yes)
+bhai ka paytm payments bank account aur vodafone number | bank:paytm mobile:vi
+His employer was Tata Steel so there is provident fund money | epf:
+Amma had money in Tamilnad Mercantile Bank with me as nominee | bank:tamilnad(yes)
+आधार और पैन कार्ड दोनों थे, और जियो का नंबर | aadhaar: tax: mobile:jio
+account in Ujjivan small finance bank. No one was nominated. | bank:ujjivan(no)
+wife ke naam pe Star Union Dai-ichi ki policy | insurance:star union
+Income tax return was filed every year, bank was Dhanlaxmi | tax: bank:dhanlaxmi
+We need help. I dont know where to start. | 
+My sister will call you from her phone | 
+He was with Bharti Axa for life cover, Karnataka Bank for salary | insurance:bharti axa bank:karnataka
+SBI aur PNB dono me khata, SBI me nominee hai PNB me nahi | bank:state bank(yes) bank:punjab national(no)
+the kotak account has my name as nominee but the axis one has nobody | bank:kotak(yes) bank:axis(no)
+Aviva policy, Exide Life policy, IndusInd Bank account | insurance:aviva insurance:exide bank:indusind
+nana ji ka khata Baroda Uttar Pradesh Gramin Bank me tha | bank:baroda
+UAN number milta nahi, EPFO office kahan hai | epf:
+city union bank me joint account tha aur vi ka sim | bank:city union mobile:vi
+He used to sit on the bank of the river every evening | 
+my uncle had shares and gold, no insurance, no bank account | 
+इंडियन बैंक में बचत खाता और एयरटेल मोबाइल | bank:indian mobile:airtel
+Cosmos bank pune branch, Max Life term plan, nominee mother in both | bank:cosmos(yes) insurance:max(yes)
+jio number, sbi acc, lic pol, pf | mobile:jio bank:state bank insurance:lic epf:
+We already closed the airtel connection. HDFC is pending. | mobile:airtel bank:hdfc
+bajaj allianz policy ka nominee pata nahi | insurance:bajaj

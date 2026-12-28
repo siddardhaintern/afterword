@@ -1,7 +1,8 @@
 // Draws the page from the case. All text goes in with textContent, never as HTML.
 import { CaseFile } from "./case-file.js";
 import { calendar, datesIn } from "./calendar.js";
-import { understand } from "./listen.js";
+import { understand, understandWith } from "./listen.js";
+import { Reader } from "./reader.js";
 import { longDate } from "./plan.js";
 import { SOURCES, TYPES } from "./rules.js";
 import { FIELDS, learns } from "./disclosure.js";
@@ -29,7 +30,8 @@ export class App {
 
   wire() {
     this.watchAssistant();
-    $("#say-text").addEventListener("input", () => this.drawHeard());
+    $("#say-text").addEventListener("input", () => { clearTimeout(this.typing); this.typing = setTimeout(() => this.drawHeard(), 120); });
+    this.loadReader();
     $("#say").addEventListener("submit", (e) => { e.preventDefault(); this.takeIn(); });
     $("#print-plan").addEventListener("click", () => window.print());
     $("#save-dates").addEventListener("click", () => this.saveDates());
@@ -107,8 +109,22 @@ export class App {
     return `${label || TYPES[type].name}${{ yes: ", with a nominee", no: ", no nominee" }[nominee] ?? ""}`;
   }
 
+  /** The trained reader is two small files that vote. Until they arrive, or if they cannot, fixed patterns do the reading. */
+  async loadReader() {
+    try {
+      const get = async (name) => { const r = await fetch(new URL(`../${name}`, import.meta.url)); if (!r.ok) throw new Error(name); return r; };
+      const bytes = (name) => get(name).then((r) => r.arrayBuffer());
+      const [a, b, banks] = await Promise.all([bytes("reader-a.bin"), bytes("reader-b.bin"), get("banks.json").then((r) => r.json())]);
+      this.reader = Reader.panel([a, b]);
+      this.banks = banks;
+      if ($("#say-text").value) this.drawHeard();
+    } catch (error) { console.warn("The trained reader did not load; using fixed patterns.", error); }
+  }
+
   drawHeard() {
-    const { items, diedOn } = understand($("#say-text").value, this.file.today());
+    clearTimeout(this.typing);
+    const said = $("#say-text").value, today = this.file.today();
+    const { items, diedOn } = this.reader ? understandWith(this.reader, this.banks, said, today) : understand(said, today);
     const words = [...(diedOn ? [`Died on ${longDate(diedOn)}`] : []), ...items.map((i) => this.describe(i))];
     $("#say-heard").replaceChildren(...words.map((w) => el("li", { textContent: w })));
     $("#say-msg").textContent = "";

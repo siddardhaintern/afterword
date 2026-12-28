@@ -1,0 +1,30 @@
+Hello, we lost my grandmother in November. My uncle says there was money in Karnataka Bank and that he is the nominee, but I have not seen any paper. | bank:karnataka(yes)
+mummy ke jaane ke baad ghar me sab pareshan hai, unka PNB me khata tha aur nominee kisi ko nahi banaya | bank:punjab national(no)
+hum teen bhai hai, papa ne sirf Bank of India me paisa rakha tha | bank:bank of india
+My wife had her own business. Current account with IndusInd, tax returns filed till last year, phone on Airtel. | bank:indusind tax: mobile:airtel
+Please tell me what to do about my late brother's Jio number and his PF | mobile:jio epf:
+दादी का खाता केनरा बैंक में था और आधार कार्ड हमारे पास है | bank:canara aadhaar:
+मेरे भाई की एचडीएफसी लाइफ पॉलिसी थी, भाभी नॉमिनी है | insurance:hdfc life(yes)
+he left the army in 1999, pension in State Bank, wife is nominee | bank:state bank(yes)
+Ghar ka loan chal raha hai, khata Axis me hai | bank:axis
+we found papers for ICICI Prudential and Aditya Birla Sun Life, no idea about nominees | insurance:icici pru insurance:aditya birla
+Nobody told us anything. We only have his phone, an Airtel one. | mobile:airtel
+account number likha hai diary me, bank ka naam Abhyudaya hai | bank:abhyudaya
+didi ki shaadi me sab paisa lag gaya, ab sirf UCO Bank me thoda hai, nominee main hoon | bank:uco(yes)
+Hi! Great website. | 
+kya aap meri madad kar sakte hai | 
+My father was a bank manager and he loved cricket | 
+humne kal hi antim sanskar kiya | 
+The policy is with LIC. The bank is Federal Bank. Neither has a nominee. | insurance:lic(no) bank:federal(no)
+she kept gold in a locker at home and nothing in any bank | 
+Kotak account mein nominee wife, LIC mein nominee beta | bank:kotak(yes) insurance:lic(yes)
+his PAN and Aadhaar were linked to a Union Bank account | tax: aadhaar: bank:union
+two sims, one Vi one BSNL | mobile:vi mobile:bsnl
+dad had shares in Reliance and an account in RBL | bank:rbl
+unka naam Suresh tha, umar 64, Bank of Maharashtra me FD, nominee nahi | bank:maharashtra(no)
+There is EPF from his old company, plus savings in Ujjivan with my mother as the nominee | epf: bank:ujjivan(yes)
+Life insurance was through SBI Life and I am the nominee | insurance:sbi life(yes)
+Uncle in Kerala had deposits with South Indian Bank and Dhanlaxmi Bank, no nominee in either | bank:south indian(no) bank:dhanlaxmi(no)
+जियो का सिम और बैंक ऑफ बड़ौदा का खाता, नॉमिनी नहीं है | mobile:jio bank:baroda(no)
+I have his Aadhaar but not his PAN card | aadhaar:
+my cousin at HSBC says we should ask Citibank for the statement, that is where dad's money was | bank:citi
