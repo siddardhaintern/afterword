@@ -190,7 +190,7 @@ function drawStep(step) {
   if (step.failed) li.append(el("p", { className: "kept bad", textContent: "This request was not answered." }));
   if (step.partner) {
     const extra = step.partner.overshared;
-    li.append(el("p", { className: extra.length ? "kept bad" : "kept", textContent: extra.length ? `Stopped by this page, not sent. It gave away ${extra.join(" and ")}.` : "It was not told how much money is involved, or which other organisations there are." }));
+    li.append(el("p", { className: extra.length ? "kept bad" : "kept", textContent: extra.length ? `Stopped by this page, not sent. It gave away ${extra.join(" and ")}.` : step.to.startsWith("Asli ya Nakli") ? "This is another team's live site. It was told what the caller said, with nothing private from the form." : "It was not told how much money is involved, or which other organisations there are." }));
   }
   if (step.did.length) li.append(el("p", { className: "route", textContent: `It ${step.did.join(", then ")}.` }));
   if (step.heard) li.append(el("details", {}, el("summary", { textContent: "What came back" }), el("p", { textContent: readable(step.heard) })));

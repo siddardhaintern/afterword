@@ -102,7 +102,7 @@ export class App {
       if (this.finishReplay) { this.finishReplay(); this.finishReplay = null; button.textContent = "Play it again"; return; }
       try {
         const recording = await (await fetch(new URL("../recording.json", import.meta.url))).json();
-        $("#replay-note").textContent = `Recorded on ${longDate(recording.on)} with the example family and a real AI model: three questions from one conversation. The words are unchanged; the waiting is shortened.`;
+        $("#replay-note").textContent = `Recorded on ${longDate(recording.on)} with the sample statement and a real AI model, in one conversation. The words are unchanged; the waiting is shortened.`;
         this.finishReplay = play($("#replay-rows"), recording.turns);
         button.textContent = "Show it all at once";
       } catch { $("#replay-note").textContent = "The recording could not load. Please try again."; }
