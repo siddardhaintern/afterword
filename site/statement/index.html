@@ -43,7 +43,7 @@ whatIsThis(rows[0]);   // { kind: "pmjjby", who: "" } or null</code></pre>
   <p>Each balance must follow from the one before. If <code>agree</code> is lower than <code>checked</code>, tell the visitor to compare the lines with their copy.</p>
   <p>On 30 synthetic statement PDFs in two layouts that we did not make, 4,874 of 4,890 rows came out exactly right. The other 16 differ only in the sign of an overdrawn balance. Those PDFs helped us fix the reader, so expect less on a layout it has not met. The PDFs are AgamiAI's <a href="https://huggingface.co/datasets/AgamiAI/Indian-Bank-Statements">Indian Bank Statements</a>, Apache 2.0.</p>
   <h2>Its limits</h2>
-  <p>It cannot read photos, scans or the old .xls format. <code>whatIsThis</code> gives signs, not proof: it knows how Indian banks usually word these lines, and banks change their wording.</p>
+  <p>It cannot read photos, scans or Excel files that have a password. <code>whatIsThis</code> gives signs, not proof: it knows how Indian banks usually word these lines, and banks change their wording.</p>
   <p>Downloads: <a href="read-statement.js" download>read-statement.js</a>, <a href="open-file.js" download>open-file.js</a>, <a href="find-money.js" download>find-money.js</a>. <a href="LICENSE.txt">MIT licence</a>. PDFs are opened with <a href="https://mozilla.github.io/pdf.js/">PDF.js</a>, Apache 2.0, in the <code>pdfjs</code> folder.</p>
 </main>
 <script type="module">

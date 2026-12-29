@@ -1,6 +1,7 @@
 // Opens a bank statement on this device: PDF, Excel, CSV or text. Nothing is uploaded.
 // Part of Statement Reader, MIT licence. PDF files are read with Mozilla's PDF.js (Apache 2.0, in ./pdfjs/).
 import { cellsFrom, fromLines, fromTable, fromWords } from "./read-statement.js";
+import { readOldExcel } from "./old-excel.js";
 
 let pdfjs;
 /** Load the PDF reader early, so that a statement can be read with the internet off. */
@@ -69,11 +70,27 @@ async function unzip(bytes) {
 
 const plain = (xml) => xml.replace(/<[^>]+>/g, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(n)).replace(/&amp;/g, "&");
 const DAY_ZERO = Date.UTC(1899, 11, 30);
+/** Find the statement in the sheets of an Excel file. Each cell is text. */
+function fromSheets(sheets) {
+  for (const table of sheets) {
+    // Excel keeps dates as a count of days. Turn them back only in a column headed as a date.
+    const dates = new Set();
+    const read = fromTable(table.map((cells) => cells.map((c, i) => {
+      if (/date/i.test(c) && c.length < 25) dates.add(i);
+      if (dates.has(i) && /^\d{5}(\.\d+)?$/.test(c)) return new Date(DAY_ZERO + Math.floor(Number(c)) * 86400000).toISOString().slice(0, 10);
+      // It also keeps 9564.12 as 9564.120000000001, and a long reference as 4.12E+11.
+      return /^-?\d+\.\d{3,}$/.test(c) ? Number(c).toFixed(2) : /^-?\d(\.\d+)?E[+-]?\d+$/i.test(c) ? String(Math.round(Number(c) * 100) / 100) : c;
+    })));
+    if (read?.rows.length) return read;
+  }
+  return null;
+}
+
 async function readExcel(bytes) {
   const files = await unzip(bytes);
   const strings = [...(files["xl/sharedStrings.xml"] ?? "").matchAll(/<si\b[^>]*>([\s\S]*?)<\/si>/g)].map((m) => plain(m[1].replace(/<rPh[\s\S]*?<\/rPh>/g, "")));
-  for (const name of Object.keys(files).filter((n) => n.includes("worksheets")).sort()) {
-    const table = [...files[name].matchAll(/<row\b[^>]*>([\s\S]*?)<\/row>/g)].map((row) => {
+  return fromSheets(Object.keys(files).filter((n) => n.includes("worksheets")).sort().map((name) =>
+    [...files[name].matchAll(/<row\b[^>]*>([\s\S]*?)<\/row>/g)].map((row) => {
       const cells = [];
       for (const [, attributes, inside = ""] of row[1].matchAll(/<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)) {
         const letters = /r="([A-Z]+)/.exec(attributes)?.[1] ?? "";
@@ -82,17 +99,7 @@ async function readExcel(bytes) {
         cells[col] = type === "s" ? strings[Number(value)] ?? "" : type === "inlineStr" ? plain(inside) : plain(value ?? "");
       }
       return Array.from(cells, (c) => c ?? "");
-    });
-    // Excel keeps dates as a count of days. Turn them back only in a column headed as a date.
-    const dates = new Set();
-    const ready = table.map((cells) => cells.map((c, i) => {
-      if (/date/i.test(c) && c.length < 25) dates.add(i);
-      return dates.has(i) && /^\d{5}(\.\d+)?$/.test(c) ? new Date(DAY_ZERO + Math.floor(Number(c)) * 86400000).toISOString().slice(0, 10) : c;
-    }));
-    const read = fromTable(ready);
-    if (read?.rows.length) return read;
-  }
-  return null;
+    })));
 }
 
 export function readText(text) {
@@ -116,7 +123,13 @@ export async function openStatement(file, askPassword = async () => null) {
   let read;
   if (new TextDecoder("latin1").decode(bytes.subarray(0, 1024)).includes("%PDF")) read = await readPdf(bytes, askPassword);
   else if (starts(0x50, 0x4b)) read = await readExcel(bytes);
-  else if (starts(0xd0, 0xcf)) throw new StatementError("This is an old Excel format, or it has a password. Open it, save it as CSV or .xlsx, and try again.");
+  else if (starts(0xd0, 0xcf)) {
+    let old = {};
+    try { old = readOldExcel(bytes); } catch { /* damaged: say so below */ }
+    if (old.locked) throw new StatementError("This Excel file has a password. Open it with the password, save it as CSV, and try again. Or use the PDF: I can open a PDF that has a password.");
+    if (!old.sheets) throw new StatementError("This Excel file could not be opened. Save it as CSV or .xlsx and try again.");
+    read = fromSheets(old.sheets);
+  }
   else if (starts(0xff, 0xd8) || starts(0x89, 0x50) || /^image\//.test(file.type)) throw new StatementError("This is a photo. Use the PDF from net banking or the bank's app, or copy the text and paste it.");
   else read = readText(new TextDecoder(starts(0xff, 0xfe) ? "utf-16le" : "utf-8").decode(bytes));
   if (!read?.rows.length) throw new StatementError("I could not find any transactions in this file. Check that it is a bank statement, or paste the lines instead.");
