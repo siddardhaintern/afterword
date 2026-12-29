@@ -51,6 +51,13 @@ export function steadyFetch({ fetch, onSwitch = () => {}, onWait = () => {}, onR
     }
   }
 
+  // A connection can also drop halfway through an answer. Reading the whole answer first
+  // means a cut-off one is asked for again, and nobody sees half of it.
+  async function whole(reply) {
+    if (!reply.ok || !reply.body) return reply;
+    return new Response(await reply.arrayBuffer(), { status: reply.status, statusText: reply.statusText, headers: reply.headers });
+  }
+
   return async function steady(input, init) {
     let url;
     let body;
@@ -93,8 +100,9 @@ export function steadyFetch({ fetch, onSwitch = () => {}, onWait = () => {}, onR
           continue;
         }
         if (!BUSY.has(reply.status) || last) {
+          const answer = await whole(reply);
           if (reply.ok && plain(model) !== plain(body.model)) onSwitch({ from: plain(body.model), to: plain(model) });
-          return reply;
+          return answer;
         }
       } catch (error) {
         // The visitor or the page stopped it, or there is nothing left to try.

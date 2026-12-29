@@ -298,3 +298,35 @@ test("a dropped connection is tried again on another model", async () => {
   await assert.rejects(steady(99)(GOOGLE, ask("gemini-3.8-flash")), TypeError);
   assert.equal(calls, 5);
 });
+
+test("an answer cut off halfway is asked for again, and half of it is never shown", async () => {
+  const OTHER = "https://api.otari.ai/api/v1/chat/completions";
+  const cutOff = () => new Response(new ReadableStream({
+    start: (c) => c.enqueue(new TextEncoder().encode("data: half")),
+    pull: (c) => c.error(new TypeError("network error")),
+  }, { highWaterMark: 0 }));
+  for (const url of [GOOGLE, OTHER]) {
+    let calls = 0;
+    const steady = (bad) => steadyFetch({ breather: 1, pause: 1, fetch: async () => { calls += 1; return calls <= bad ? cutOff() : new Response("data: all of it", { headers: { "Content-Type": "text/event-stream" } }); } });
+    const reply = await steady(1)(url, ask("gemini-3.8-flash"));
+    assert.equal(await reply.text(), "data: all of it");
+    assert.equal(reply.headers.get("Content-Type"), "text/event-stream");
+    assert.equal(calls, 2);
+    calls = 0;
+    await assert.rejects(steady(99)(url, ask("gemini-3.8-flash")), TypeError);
+    assert.ok(calls <= 5);
+  }
+});
+
+test("stopping the assistant also stops an answer that is still arriving", async () => {
+  const stop = new AbortController();
+  let calls = 0;
+  const fetch = async (url, { signal }) => {
+    calls += 1;
+    return new Response(new ReadableStream({ start: (c) => signal.addEventListener("abort", () => c.error(signal.reason)) }));
+  };
+  const waiting = steadyFetch({ fetch })(GOOGLE, ask("gemini-3.8-flash", stop.signal));
+  setTimeout(() => stop.abort(), 10);
+  await assert.rejects(waiting, { name: "AbortError" });
+  assert.equal(calls, 1);
+});
