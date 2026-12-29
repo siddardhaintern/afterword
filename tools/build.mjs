@@ -68,6 +68,8 @@ async function build(dir, name) {
   }
 }
 
+// The name on the consent card. It says who really publishes the desk, so an invented bank never looks like a real one.
+const sampleLabel = (d) => `${d.name.replace(/ Bank$/, "")} (Afterword's sample desk)`;
 const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const LABELS = { desk: "Where and when", firstStep: "First step", withNominee: "If there is a nominee", withoutNominee: "If there is no nominee", phoneNumber: "About the phone number", timing: "How long it takes", cannot: "What we cannot do" };
 
@@ -94,7 +96,7 @@ async function buildDesk(d) {
     strings: { grounding_rules: grounding(read, "look up a person, an account or a policy; open, file or track a claim; take documents. Never ask for a name or number."), cruse_rules: shared("cruse_rules") },
     agents: [{ name: d.front, does: `Answers what ${d.name}, a sample ${d.kind}, needs after a death.`, says: `You are the assistant of {site_name}, an invented ${d.kind}. You help families with ${d.offers}. Be brief, plain and kind. Say once that this is a sample organisation.\n{grounding_rules}\n{cruse_rules}\n`, tools: [`website_${read}`] }],
   }));
-  write(`${dir}/agent-manifest.json`, manifest({ brand: d.name, network: d.network, front: d.front, description, samples, tools: [read], peers: [] }));
+  write(`${dir}/agent-manifest.json`, manifest({ brand: sampleLabel(d), network: d.network, front: d.front, description, samples, tools: [read], peers: [] }));
   write(`${dir}/links.json`, { version: 1, networks: { [d.network]: {} } });
   const mount = readFileSync("site/site.js", "utf8")
     .replace('import { App } from "./js/page.js";\n', "")
@@ -132,7 +134,7 @@ async function buildMain() {
   const rules = grounding(read, "send or file anything; check a balance, policy or claim; give legal or tax advice; or see names and numbers.");
   write("site/afterword.hocon", network({
     description, samples, site: "Afterword",
-    labels: { ...Object.fromEntries(DESKS.map((d) => [url(d), `${d.name} (sample)`])), [SCAM.url]: `${SCAM.name} (scam checker)` },
+    labels: { ...Object.fromEntries(DESKS.map((d) => [url(d), sampleLabel(d)])), [SCAM.url]: `${SCAM.name} (scam checker)` },
     strings: { grounding_rules: rules, partner_rules: shared("partner_rules").replaceAll("website_<read_action>", `website_${read}`), cruse_rules: shared("cruse_rules") },
     agents: [
       {

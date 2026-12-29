@@ -61,7 +61,7 @@ The host must send `Access-Control-Allow-Origin: *` on the public JSON files. Ru
 - Three invented organisations (`site/desks/`) each publish their own agent network.
 - For a suspicious call or message, the guide can ask [Asli ya Nakli?](https://mrityunjay1199.github.io/asli-ya-nakli-web/), another team's live scam checker, after the visitor agrees.
 
-Other agentic sites can call `afterword` for general rules: `papers_for_organisation`, `check_bank_demand` and `explain_statement_line`. They can never read a family's case or statement.
+Other agentic sites can call `afterword` for general rules: `papers_for_organisation`, `look_up_rbi_rules` and `explain_statement_line`. They can never read a family's case or statement.
 
 ## Privacy and limits
 - The statement is read on the device and never uploaded. The agents see what kind of thing was found and with which company, never a line, date or amount from it, or the account holder's name.

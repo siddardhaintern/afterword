@@ -19,9 +19,9 @@
     "version": 1
   },
   "link_labels": {
-    "http://localhost:8081/desks/bank/sahyadri_bank_desk": "Sahyadri Bank (sample)",
-    "http://localhost:8081/desks/insurer/deepam_life_desk": "Deepam Life (sample)",
-    "http://localhost:8081/desks/phone/nila_mobile_desk": "Nila Mobile (sample)",
+    "http://localhost:8081/desks/bank/sahyadri_bank_desk": "Sahyadri (Afterword's sample desk)",
+    "http://localhost:8081/desks/insurer/deepam_life_desk": "Deepam Life (Afterword's sample desk)",
+    "http://localhost:8081/desks/phone/nila_mobile_desk": "Nila Mobile (Afterword's sample desk)",
     "https://mrityunjay1199.github.io/asli-ya-nakli-web/asli_ya_nakli": "Asli ya Nakli? (scam checker)"
   },
   "commondefs": {
