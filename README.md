@@ -63,6 +63,8 @@ The host must send `Access-Control-Allow-Origin: *` on the public JSON files. Ru
 
 Other agentic sites can call `afterword` for general rules: `papers_for_organisation`, `look_up_rbi_rules` and `explain_statement_line`. They can never read a family's case or statement.
 
+[Agent Customs](https://montbaga.github.io/agent-customs/), another entrant's safety tool, checked Afterword's public agent files on 29 December 2026: Cleared, 16 of 16 checks passed ([signed certificate](https://montbaga.github.io/agent-customs/receipts/siddardhaintern.github.io/afterword/afterword.json)). It does not cover the statement reader or the advice.
+
 ## Privacy and limits
 - The statement is read on the device and never uploaded. The agents see what kind of thing was found and with which company, never a line, date or amount from it, or the account holder's name.
 - Finds are signs, not promises. Each organisation decides its own claim.
