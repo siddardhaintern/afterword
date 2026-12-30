@@ -25,4 +25,6 @@ test("repeats are answered once, and an unknown topic is refused, not guessed", 
   assert.equal(ask("joint_account", "joint_account").answers.length, 1);
   assert.equal(ask("tax_on_gold").ok, false);
   assert.equal(ask("constructor").ok, false);
+  assert.equal(ask("none_of_these").ok, false);
+  assert.equal(ask("none_of_these", "died_abroad").answers.length, 1);
 });

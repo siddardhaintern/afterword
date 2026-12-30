@@ -49,7 +49,9 @@ export function sourcesIn(value, seen = new Map()) {
 }
 
 /** What stands behind a finished answer: its sources, or a warning that nothing was looked up. */
-export function proofOf({ answer, checked, sources = [] }) {
+export function proofOf({ answer, checked, sources = [], ready = [] }) {
+  // The AI stopped before it wrote an answer. If a checked one was already found, the family still gets it.
+  if (!answer) return ready.length ? { text: "The AI did not finish, but here is the checked answer it had looked up.", ready, sources } : null;
   if (sources.length) return { text: "Looked up in:", sources };
   if (checked === false && answer.length > 80 && CLAIMS.test(answer)) return { warn: true, text: "The assistant looked nothing up for this answer, so it may be wrong. Please check it before you act on it.", sources: [] };
   return null;
@@ -91,7 +93,7 @@ export class Trail {
   see(ev) {
     if (ev.phase === "start" && ev.id) this.spans.set(ev.id, ev);
     if (ev.kind === "run") {
-      if (ev.phase === "start") this.turns.push({ asked: ev.input || "", steps: [], answer: "", requests: 0, private: [], checked: false, sources: [] });
+      if (ev.phase === "start") this.turns.push({ asked: ev.input || "", steps: [], answer: "", requests: 0, private: [], checked: false, sources: [], ready: [] });
       else if (this.turn) { this.turn.over = true; this.onOver(this.turn); }
     } else if (!this.turn) {
       return;
@@ -131,6 +133,12 @@ export class Trail {
     if (!this.turn || this.turn.over) return;
     for (const s of sources) if (!this.turn.sources.some((x) => x.url === s.url)) this.turn.sources.push(s);
     this.onChange();
+  }
+
+  /** Keep the checked answers a look-up returned, in case the AI never finishes its own. */
+  keep(answers) {
+    if (!this.turn || this.turn.over) return;
+    for (const a of answers) if (!this.turn.ready.some((r) => r.question === a.question)) this.turn.ready.push(a);
   }
 
   look(by, tool) {
@@ -229,12 +237,22 @@ function drawStep(step) {
   return li;
 }
 
-/** The line under an answer in the chat. */
+const addLinks = (line, sources) => sources.forEach((s, i) => line.append(i ? "; " : " ", el("a", { href: s.url, target: "_blank", rel: "noopener", textContent: s.label })));
+
+/** What the page itself adds under an answer in the chat. */
 export function drawProof(turn) {
   const proof = proofOf(turn);
   if (!proof) return null;
   const line = el("p", { className: proof.warn ? "proof bad" : "proof" }, proof.text);
-  proof.sources.forEach((s, i) => line.append(i ? "; " : " ", el("a", { href: s.url, target: "_blank", rel: "noopener", textContent: s.label })));
+  if (proof.ready) {
+    const box = el("div", { className: "proof" }, el("p", { textContent: proof.text }));
+    for (const a of proof.ready) box.append(el("p", {}, el("strong", { textContent: a.question })), el("p", { textContent: a.answer }), ...(a.ourAdvice ? [el("p", {}, el("strong", { textContent: "Our advice: " }), a.ourAdvice)] : []));
+    if (proof.sources.length) box.append(line);
+    line.textContent = "Source:";
+    addLinks(line, proof.sources);
+    return box;
+  }
+  addLinks(line, proof.sources);
   return line;
 }
 

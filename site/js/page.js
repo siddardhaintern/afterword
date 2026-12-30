@@ -107,6 +107,7 @@ export class App {
         if (line && said && turn === this.trail.turn) said.append(line);
       }, 50);
     };
+    document.addEventListener("assistant-answers", (e) => this.trail.keep(e.detail));
     document.addEventListener("assistant-sources", (e) => this.trail.cite(e.detail));
     document.addEventListener("assistant-event", (e) => this.trail.see(e.detail));
     document.addEventListener("assistant-asks-partner", ({ detail }) => {

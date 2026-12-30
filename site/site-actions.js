@@ -88,6 +88,7 @@ const cited = (action) => ({
     const result = await action.execute(...args);
     const sources = sourcesIn(result);
     if (sources.length && typeof document !== "undefined") document.dispatchEvent(new CustomEvent("assistant-sources", { detail: sources }));
+    if (action.name === "answer_common_question" && result.ok && typeof document !== "undefined") document.dispatchEvent(new CustomEvent("assistant-answers", { detail: result.answers }));
     return result;
   },
 });

@@ -109,3 +109,14 @@ test("only published sources that this site knows are shown", async () => {
   const found = sourcesIn([questionAction().execute({ topics: ["joint_account"] }), { url: "https://evil.example", label: "RBI" }]);
   assert.deepEqual(found.map((s) => s.label.slice(0, 3)), ["RBI", "SBI"]);
 });
+
+test("when the AI stops after the look-up, the checked answer is still given", () => {
+  const t = new Trail(() => VALUES);
+  t.see({ phase: "start", kind: "run", id: "r", input: "We lost the policy." });
+  t.keep([{ question: "Lost?", answer: "Claim anyway." }, { question: "Lost?", answer: "Claim anyway." }]);
+  t.see({ phase: "end", kind: "run", id: "r", status: "error" });
+  const proof = proofOf(t.turn);
+  assert.match(proof.text, /did not finish/);
+  assert.equal(proof.ready.length, 1);
+  assert.equal(proofOf({ answer: "", checked: true, sources: [{ url: "x" }], ready: [] }), null);
+});

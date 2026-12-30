@@ -103,11 +103,11 @@ export function questionAction(extra = {}) {
     effect: "read",
     inputSchema: {
       type: "object", additionalProperties: false, required: ["topics"],
-      properties: { topics: { type: "array", minItems: 1, maxItems: 3, items: { type: "string", enum: Object.keys(QUESTIONS) }, description: "The topics that fit the question, best first. Usually one." } },
+      properties: { topics: { type: "array", minItems: 1, maxItems: 3, items: { type: "string", enum: [...Object.keys(QUESTIONS), "none_of_these"] }, description: "The topics that fit the question, best first. Usually one. If none truly fits, none_of_these." } },
     },
     execute: ({ topics }) => {
       const known = [...new Set(topics)].filter((t) => Object.hasOwn(QUESTIONS, t));
-      if (!known.length) return { ok: false, reason: "There is no checked answer for that here. Say so, and do not guess." };
+      if (!known.length) return { ok: false, reason: "This site has no checked answer for that. Tell the visitor so in plain words, suggest who could help, such as a lawyer or a tax adviser, and do not guess." };
       return { ok: true, answers: known.map((t) => ({ question: QUESTIONS[t].ask, answer: QUESTIONS[t].answer, ourAdvice: QUESTIONS[t].advice || undefined, sources: QUESTIONS[t].sources.map((s) => SOURCES[s]) })) };
     },
     ...extra,
