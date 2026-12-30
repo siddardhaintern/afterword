@@ -99,7 +99,7 @@ export const QUESTIONS = {
 export function questionAction(extra = {}) {
   return {
     name: "answer_common_question",
-    description: "Read checked answers to questions families in India ask after a death, with sources: using the ATM card or UPI, joint accounts, whether a nominee keeps the money, debts and loans, old or unclaimed accounts, lost policy papers, unknown PF number, not knowing what they had, heirs who disagree, a child nominee, a death abroad, a missing person, late registration, money that arrives later, complaints. General information. Call it before saying anything on these.",
+    description: "Read checked answers to questions families in India ask after a death, with sources: using the ATM card or UPI, joint accounts, whether a nominee keeps the money, debts and loans, old or unclaimed accounts, lost policy papers, unknown PF number, not knowing what they had, heirs who disagree, a child nominee, a death abroad, a missing person, late registration, money that arrives later, complaints. General information. Call it before saying anything on these. Not for a paper, a wait or a visit that a bank demands: check_bank_demand answers that.",
     effect: "read",
     inputSchema: {
       type: "object", additionalProperties: false, required: ["topics"],

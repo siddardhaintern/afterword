@@ -48,10 +48,35 @@ export function sourcesIn(value, seen = new Map()) {
   return [...seen.values()];
 }
 
+/** A look-up's result as plain {question, answer} pairs, for when the AI leaves something out or stops. */
+export function readyAnswers(name, result) {
+  if (!result?.ok) return [];
+  if (name === "answer_common_question") return result.answers;
+  if (name === "check_bank_demand") return result.points.map((p) => ({ question: `${p.about}: ${p.verdict}`, answer: p.rule }));
+  if (name === "get_statement_finds") return result.finds.map((f) => ({ question: f.what, answer: f.next, find: true }));
+  return [];
+}
+
+/** The words that show an answer mentioned a find: the names after its colon, its short name, or its last word. */
+const keysOf = (title) => {
+  const names = title.split(": ")[1];
+  if (names && !/not named|paid in/.test(names)) return names.split(/, | and \d+ more/).filter(Boolean);
+  return [title.match(/\(([A-Z]+)\)/)?.[1] ?? title.replace(/ \(.*$/, "").split(" ").at(-1)];
+};
+
+/** Finds from the statement that a list of them forgot. An answer about one or two finds is not a list. */
+export function forgotten(answer, ready = []) {
+  const finds = ready.filter((r) => r.find), said = answer.toLowerCase();
+  const missing = finds.filter((f) => !keysOf(f.question).some((k) => said.includes(k.toLowerCase())));
+  return finds.length - missing.length >= 3 && !/[\u0900-\u0DFF]/.test(answer) ? missing : [];
+}
+
 /** What stands behind a finished answer: its sources, or a warning that nothing was looked up. */
 export function proofOf({ answer, checked, sources = [], ready = [] }) {
   // The AI stopped before it wrote an answer. If a checked one was already found, the family still gets it.
-  if (!answer) return ready.length ? { text: "The AI did not finish, but here is the checked answer it had looked up.", ready, sources } : null;
+  if (!answer) return ready.length ? { text: "The AI did not finish, but here is what it had looked up.", ready, sources } : null;
+  const missed = forgotten(answer, ready);
+  if (missed.length) return { text: `Also found in the statement (${missed.length}):`, ready: missed, sources };
   if (sources.length) return { text: "Looked up in:", sources };
   if (checked === false && answer.length > 80 && CLAIMS.test(answer)) return { warn: true, text: "The assistant looked nothing up for this answer, so it may be wrong. Please check it before you act on it.", sources: [] };
   return null;

@@ -3,7 +3,7 @@ import { App } from "./js/page.js";
 import { bankDemandAction, statementLineAction } from "./js/money-actions.js";
 import { papersAction } from "./js/papers-action.js";
 import { questionAction } from "./js/questions.js";
-import { sourcesIn } from "./js/trail.js";
+import { readyAnswers, sourcesIn } from "./js/trail.js";
 import { AMOUNT, NOMINEE, TYPES } from "./js/rules.js";
 
 const file = () => App.page.file;
@@ -88,7 +88,8 @@ const cited = (action) => ({
     const result = await action.execute(...args);
     const sources = sourcesIn(result);
     if (sources.length && typeof document !== "undefined") document.dispatchEvent(new CustomEvent("assistant-sources", { detail: sources }));
-    if (action.name === "answer_common_question" && result.ok && typeof document !== "undefined") document.dispatchEvent(new CustomEvent("assistant-answers", { detail: result.answers }));
+    const answers = readyAnswers(action.name, result);
+    if (answers.length && typeof document !== "undefined") document.dispatchEvent(new CustomEvent("assistant-answers", { detail: answers }));
     return result;
   },
 });

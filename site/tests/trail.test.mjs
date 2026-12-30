@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { guardPartners } from "../need-to-know/partner-gate.js";
 import { parseExternalAgent } from "../runtime/kernel.js";
 import { consumeRemoteBudget, releaseRemoteBudget } from "../runtime/runner.js";
-import { Trail, found, overshared, privacyLine, proofOf, readable, sourcesIn } from "../js/trail.js";
+import { Trail, found, overshared, privacyLine, proofOf, readable, readyAnswers, sourcesIn } from "../js/trail.js";
 
 const VALUES = { "your name": "Meera Example", "your phone number": "98765 43210", "the number for Sahyadri Bank": "0142", "the registration number": "" };
 const chat = (content, system = "") => JSON.stringify({ messages: [{ role: "system", content: system }, { role: "user", content }] });
@@ -119,4 +119,21 @@ test("when the AI stops after the look-up, the checked answer is still given", (
   assert.match(proof.text, /did not finish/);
   assert.equal(proof.ready.length, 1);
   assert.equal(proofOf({ answer: "", checked: true, sources: [{ url: "x" }], ready: [] }), null);
+});
+
+test("finds that the AI's list left out are added by the page", () => {
+  const ready = readyAnswers("get_statement_finds", { ok: true, finds: ["Government life cover (PMJJBY)", "Life insurance: Deepam Life", "Fixed or recurring deposit", "Shares: Varuna, Godavari and 2 more", "Bank locker"].map((what) => ({ what, next: "Ask." })) });
+  const left = (answer) => proofOf({ answer, checked: true, ready })?.ready?.map((r) => r.question);
+  assert.deepEqual(left("PMJJBY cover, Deepam Life, and a recurring deposit"), ["Shares: Varuna, Godavari and 2 more", "Bank locker"]);
+  assert.equal(left("PMJJBY, Deepam Life, a deposit, shares in Varuna, and a locker."), undefined);
+  assert.equal(left("Claim PMJJBY first."), undefined);
+});
+
+test("a bank check is still given when the AI stops", async () => {
+  const { bankDemandAction } = await import("../js/money-actions.js");
+  const said = bankDemandAction().execute({ said: "It takes 45 working days. Come only to the home branch.", nominee: "yes" });
+  const proof = proofOf({ answer: "", ready: readyAnswers("check_bank_demand", said) });
+  assert.ok(proof.ready.length >= 2);
+  assert.match(proof.ready[0].question, /: (not allowed|allowed|depends)$/);
+  assert.deepEqual(readyAnswers("check_bank_demand", { ok: false }), []);
 });
