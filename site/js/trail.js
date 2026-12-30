@@ -2,6 +2,8 @@
 // back, and whether anything private went to the AI provider. The same view plays the
 // recorded conversation, so what a visitor sees there is what a live one looks like.
 
+import { SOURCES } from "./rules.js";
+
 const AGENTS = {
   afterword_guide: "The guide",
   sequence_keeper: "The sequence keeper",
@@ -24,6 +26,7 @@ const DID = {
   website_papers_for_organisation: "looked up the papers",
   website_get_statement_finds: "read what was found in the statement",
   website_check_bank_demand: "checked the bank's demand against RBI's rules",
+  website_answer_common_question: "looked up a checked answer",
   website_explain_statement_line: "worked out what that line means",
   website_check_message: "checked the message against its rules",
   website_get_report_steps: "looked up how to report it",
@@ -32,6 +35,26 @@ const DID = {
   website_release_letter: "asked you to release a letter",
   website_get_bereavement_rules: "read its own published rules",
 };
+// Reading the list, or writing to it, teaches the assistant no rule.
+const NO_FACTS = new Set(["website_get_case", "website_add_organisation", "website_update_organisation", "website_set_date_of_death"]);
+const CLAIMS = /₹|\d+\s*(?:days?|din|दिन)|\b(?:must|cannot|can't|allowed|permitted|required|entitled|liable|law|legal|rules?|certificate|papers?|documents?|claim|banks?)\b|कानून|नियम|बैंक|दावा/i;
+
+/** The published sources named anywhere in a look-up's result. */
+export function sourcesIn(value, seen = new Map()) {
+  if (typeof value === "string") {
+    const known = Object.values(SOURCES).find((s) => s.url === value);
+    if (known) seen.set(known.url, known);
+  } else if (value && typeof value === "object") Object.values(value).forEach((v) => sourcesIn(v, seen));
+  return [...seen.values()];
+}
+
+/** What stands behind a finished answer: its sources, or a warning that nothing was looked up. */
+export function proofOf({ answer, checked, sources = [] }) {
+  if (sources.length) return { text: "Looked up in:", sources };
+  if (checked === false && answer.length > 80 && CLAIMS.test(answer)) return { warn: true, text: "The assistant looked nothing up for this answer, so it may be wrong. Please check it before you act on it.", sources: [] };
+  return null;
+}
+
 /** Reply text without the chat's formatting marks. The words stay as they were. */
 export const readable = (text) => String(text)
   .replace(/\[([^\]]+)\]\([^)\s]+\)/g, "$1")
@@ -60,6 +83,7 @@ export class Trail {
     this.turns = [];
     this.spans = new Map();
     this.onChange = () => {};
+    this.onOver = () => {};
   }
 
   get turn() { return this.turns.at(-1); }
@@ -67,8 +91,8 @@ export class Trail {
   see(ev) {
     if (ev.phase === "start" && ev.id) this.spans.set(ev.id, ev);
     if (ev.kind === "run") {
-      if (ev.phase === "start") this.turns.push({ asked: ev.input || "", steps: [], answer: "", requests: 0, private: [] });
-      else if (this.turn) this.turn.over = true;
+      if (ev.phase === "start") this.turns.push({ asked: ev.input || "", steps: [], answer: "", requests: 0, private: [], checked: false, sources: [] });
+      else if (this.turn) { this.turn.over = true; this.onOver(this.turn); }
     } else if (!this.turn) {
       return;
     } else if (ev.kind === "tool" && ev.phase === "start") {
@@ -87,7 +111,7 @@ export class Trail {
     } else if (ev.kind === "agent_result") {
       const text = String(ev.text ?? "");
       const step = this.turn.steps.findLast((s) => s.id && s.id === this.toolAbove(ev.parent));
-      if (step) step.heard = text;
+      if (step) { step.heard = text; if (step.partner) this.turn.checked = true; }
       else this.turn.answer = text;
     } else {
       return;
@@ -102,7 +126,15 @@ export class Trail {
     this.turn.steps.push(step);
   }
 
+  /** Remember the sources that a look-up in this turn returned. */
+  cite(sources) {
+    if (!this.turn || this.turn.over) return;
+    for (const s of sources) if (!this.turn.sources.some((x) => x.url === s.url)) this.turn.sources.push(s);
+    this.onChange();
+  }
+
   look(by, tool) {
+    if (!NO_FACTS.has(tool)) this.turn.checked = true;
     const did = DID[tool] ?? words(tool);
     // What an assistant did after being asked belongs with that request.
     const asked = this.turn.steps.findLast((s) => s.to === by);
@@ -195,6 +227,15 @@ function drawStep(step) {
   if (step.did.length) li.append(el("p", { className: "route", textContent: `It ${step.did.join(", then ")}.` }));
   if (step.heard) li.append(el("details", {}, el("summary", { textContent: "What came back" }), el("p", { textContent: readable(step.heard) })));
   return li;
+}
+
+/** The line under an answer in the chat. */
+export function drawProof(turn) {
+  const proof = proofOf(turn);
+  if (!proof) return null;
+  const line = el("p", { className: proof.warn ? "proof bad" : "proof" }, proof.text);
+  proof.sources.forEach((s, i) => line.append(i ? "; " : " ", el("a", { href: s.url, target: "_blank", rel: "noopener", textContent: s.label })));
+  return line;
 }
 
 /** The rows for one turn, in order, ready to be shown at once or one by one. */

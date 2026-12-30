@@ -2,6 +2,8 @@
 import { App } from "./js/page.js";
 import { bankDemandAction, statementLineAction } from "./js/money-actions.js";
 import { papersAction } from "./js/papers-action.js";
+import { questionAction } from "./js/questions.js";
+import { sourcesIn } from "./js/trail.js";
 import { AMOUNT, NOMINEE, TYPES } from "./js/rules.js";
 
 const file = () => App.page.file;
@@ -79,6 +81,17 @@ const ACTIONS = [
   },
 ];
 
+/** Tell the page which published sources a look-up returned, so it can show them itself. */
+const cited = (action) => ({
+  ...action,
+  execute: async (...args) => {
+    const result = await action.execute(...args);
+    const sources = sourcesIn(result);
+    if (sources.length && typeof document !== "undefined") document.dispatchEvent(new CustomEvent("assistant-sources", { detail: sources }));
+    return result;
+  },
+});
+
 export function registerActions(actions) {
-  for (const action of [...ACTIONS, papersAction(), bankDemandAction(), statementLineAction()]) actions.register(action);
+  for (const action of [...ACTIONS, papersAction(), bankDemandAction(), statementLineAction(), questionAction()]) actions.register(cited(action));
 }

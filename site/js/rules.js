@@ -24,6 +24,13 @@ Object.assign(SOURCES, {
   mfcentral: { label: "MF Central, the mutual funds' shared portal", url: "https://www.mfcentral.com" },
   unclaimed: { label: "Government portal for unclaimed deposits, insurance, shares and funds", url: "https://www.unclaimedassetsportal.in" },
   yourMoney: { label: "Government note on unclaimed money, 26 December 2025", url: "https://static.pib.gov.in/WriteReadData/specificdocs/documents/2025/dec/doc20251226745501.pdf" },
+  cardPolicy: { label: "Deutsche Bank India, policy on claims after a death", url: "https://www.deutsche.bank.in/dam/india/pdf/policy-on-operational-procedure-for-settlement-of-claims-of-deceased-depositors-and-return-of-articles-in-safe-deposit-lockers-and-demat-account.pdf" },
+  sbiFaq: { label: "SBI, questions about accounts after a death", url: "https://sbi.bank.in/web/faq-s/faq-deceased-accounts" },
+  cpc50: { label: "Code of Civil Procedure, section 50", url: "https://www.advocatekhoj.com/library/bareacts/codeofcivilprocedure/50.php" },
+  licClaim: { label: "LIC, papers for a claim", url: "https://licindia.in/claims-settlement-requirements" },
+  licDuplicate: { label: "LIC, duplicate policy", url: "https://licindia.in/policy-conditions" },
+  lateRegistration: { label: "Registration of Births and Deaths (Amendment) Act, 2026", url: "https://www.livelaw.in/pdf_upload/2026/08/07/registraton-of-birth-and-deaths-act-692315.pdf" },
+  lateInForce: { label: "News report: the 2026 Act applies from 1 October 2026", url: "https://www.deccanchronicle.com/nation/births-deaths-amendment-act-comes-into-force-stricter-norms-for-late-registration-1992165" },
   ombudsman: { label: "RBI Ombudsman, frequently asked questions, July 2026", url: "https://www.rbi.org.in/commonman/Upload/English/FAQs/PDFs/RBIOS01072026.pdf" },
 });
 

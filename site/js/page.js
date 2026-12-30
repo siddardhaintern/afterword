@@ -7,7 +7,8 @@ import { longDate } from "./plan.js";
 import { SOURCES, TYPES } from "./rules.js";
 import { FIELDS, learns } from "./disclosure.js";
 import { MoneyView } from "./money-view.js";
-import { Trail, agentName, drawTurn, mayHear, overshared, play } from "./trail.js";
+import { QUESTIONS } from "./questions.js";
+import { Trail, agentName, drawProof, drawTurn, mayHear, overshared, play } from "./trail.js";
 
 const $ = (s) => document.querySelector(s);
 
@@ -31,6 +32,7 @@ export class App {
   }
 
   wire() {
+    this.drawQuestions();
     this.watchAssistant();
     $("#say-text").addEventListener("input", () => { clearTimeout(this.typing); this.typing = setTimeout(() => this.drawHeard(), 120); });
     this.loadReader();
@@ -85,12 +87,27 @@ export class App {
     return this.file.data.items.map((i) => i.label).filter((label) => !name.startsWith(label));
   }
 
+  drawQuestions() {
+    $("#questions-list").replaceChildren(...Object.values(QUESTIONS).map((q) => el("details", {}, el("summary", { textContent: q.ask }),
+      el("p", { textContent: q.answer }),
+      q.advice ? el("p", {}, el("strong", { textContent: "Our advice: " }), q.advice) : "",
+      q.sources.length ? el("p", { className: "small" }, "Source: ", ...q.sources.flatMap((s, i) => [i ? "; " : "", el("a", { href: SOURCES[s].url, target: "_blank", rel: "noopener", textContent: SOURCES[s].label })])) : "")));
+  }
+
   watchAssistant() {
     this.trail = new Trail(() => this.privateValues(), (to) => this.othersThan(to));
     this.trail.onChange = () => {
       $("#trail").hidden = false;
       $("#trail-rows").replaceChildren(...drawTurn(this.trail.turn));
     };
+    this.trail.onOver = (turn) => {
+      // The runtime draws the answer in the same moment, so add the line just after.
+      setTimeout(() => {
+        const line = drawProof(turn), said = [...document.querySelectorAll("#ns-msgs .ns-msg.bot")].at(-1);
+        if (line && said && turn === this.trail.turn) said.append(line);
+      }, 50);
+    };
+    document.addEventListener("assistant-sources", (e) => this.trail.cite(e.detail));
     document.addEventListener("assistant-event", (e) => this.trail.see(e.detail));
     document.addEventListener("assistant-asks-partner", ({ detail }) => {
       const to = agentName(detail.network), extra = overshared(detail.text, this.othersThan(to), this.privateValues(), mayHear(to));

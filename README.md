@@ -36,6 +36,7 @@ The host must send `Access-Control-Allow-Origin: *` on the public JSON files. Ru
 | `site/statement/` | The reusable Statement Reader, with a live demo page. Reads PDF, Excel, CSV and SMS on the device, and checks its own reading |
 | `site/js/found.js` | What each find means for the family, and what to do next |
 | `site/js/bank-says.js` | Checks a bank's demand against RBI's directions, paragraph by paragraph, and writes the reply |
+| `site/js/questions.js` | Fifteen common questions with checked answers and sources, for the page and the assistant |
 | `site/js/money-actions.js` | Two general look-ups that other agentic sites can call |
 | `tools/make_sample.py` | Makes the invented sample statement (needs reportlab) |
 | `site/js/rules.js` | Papers for each organisation, with sources |
@@ -45,7 +46,7 @@ The host must send `Access-Control-Allow-Origin: *` on the public JSON files. Ru
 | `site/js/listen.js` | Turns what the reader finds into proper names and a plan, with fixed patterns as a fallback |
 | `site/js/reader.js`, `site/reader-*.bin` | Two small neural networks we trained, which vote and read the sentence on the visitor's device |
 | `training/` | How the reader was trained and tested, with its data sources |
-| `site/js/trail.js` | Shows which assistant asked which, and checks every AI request for private facts |
+| `site/js/trail.js` | Shows which assistant asked which, lists the sources behind an answer or warns when nothing was looked up, and checks every AI request for private facts |
 | `site/js/steady-model.js` | Keeps answering when a free model is busy or at its limit |
 | `site/recording.json` | A real conversation, for visitors without a key |
 | `site/js/case-file.js` | The one shared case, used by both the page and the agents |

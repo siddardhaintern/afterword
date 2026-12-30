@@ -88,6 +88,7 @@
       "mark_step_done",
       "record_papers_handed_in",
       "papers_for_organisation",
+      "answer_common_question",
       "who_learns_what",
       "open_draft_letter",
       "release_letter"

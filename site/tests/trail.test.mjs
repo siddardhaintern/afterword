@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { guardPartners } from "../need-to-know/partner-gate.js";
 import { parseExternalAgent } from "../runtime/kernel.js";
 import { consumeRemoteBudget, releaseRemoteBudget } from "../runtime/runner.js";
-import { Trail, found, overshared, privacyLine, readable } from "../js/trail.js";
+import { Trail, found, overshared, privacyLine, proofOf, readable, sourcesIn } from "../js/trail.js";
 
 const VALUES = { "your name": "Meera Example", "your phone number": "98765 43210", "the number for Sahyadri Bank": "0142", "the registration number": "" };
 const chat = (content, system = "") => JSON.stringify({ messages: [{ role: "system", content: system }, { role: "user", content }] });
@@ -74,4 +74,38 @@ test("the recording shows the page stopping a request, and holds nothing private
   assert.ok(turns.some((t) => t.steps.some((s) => s.partner?.overshared.length)));
   assert.ok(turns.every((t) => t.answer && t.requests));
   assert.doesNotMatch(text, /Raghav|Meera|0142|key=/);
+});
+
+const turnOf = (tool, answer, sources = []) => {
+  const t = new Trail(() => VALUES);
+  let over;
+  t.onOver = (turn) => { over = proofOf(turn); };
+  t.see({ phase: "start", kind: "run", id: "r", input: "Do we have to pay his loan?" });
+  t.see({ phase: "start", kind: "agent", id: "a", parent: "r", agent: "afterword_guide" });
+  t.see({ phase: "start", kind: "tool", id: "t", parent: "a", tool, toolKind: "website" });
+  t.cite(sources);
+  t.see({ phase: "note", kind: "agent_result", parent: "r", agent: "afterword_guide", text: answer });
+  t.see({ phase: "end", kind: "run", id: "r" });
+  t.cite([{ label: "late", url: "https://late.example" }]);
+  return { over, turn: t.turn };
+};
+const RULE = "No. Children are not required to pay a parent's loan from their own money. The bank is paid from what was left behind.";
+
+test("an answer about rules with nothing looked up carries a warning", () => {
+  assert.equal(turnOf("website_get_case", RULE).over.warn, true);
+  assert.equal(turnOf("website_get_case", "You are welcome. Take care of yourself.").over, null);
+  assert.equal(turnOf("website_answer_common_question", RULE).over, null);
+});
+
+test("sources come from the look-up itself, once each, and only while the answer is being made", () => {
+  const source = { label: "RBI", url: "https://rbi.example" };
+  const { over, turn } = turnOf("website_answer_common_question", RULE, [source, source]);
+  assert.deepEqual(over, { text: "Looked up in:", sources: [source] });
+  assert.equal(turn.sources.length, 1);
+});
+
+test("only published sources that this site knows are shown", async () => {
+  const { questionAction } = await import("../js/questions.js");
+  const found = sourcesIn([questionAction().execute({ topics: ["joint_account"] }), { url: "https://evil.example", label: "RBI" }]);
+  assert.deepEqual(found.map((s) => s.label.slice(0, 3)), ["RBI", "SBI"]);
 });
