@@ -10,6 +10,10 @@ const yes = (para, says) => ({ verdict: "yes", para, says });
 const depends = (para, says, ask = "") => ({ verdict: "depends", para, says, ask });
 
 const DAYS = /(\d{1,3})\s*(?:to|-|–|se)?\s*(\d{1,3})?\s*(working|calendar|business|bank)?\s*(days?|din|dino|दिन|weeks?|hafte|haft[ae]|हफ्ते|months?|mahin[ae]|महीने)/i;
+const NUMBERS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, eight: 8, ten: 10, twelve: 12, fifteen: 15, twenty: 20, thirty: 30, forty: 40, "forty five": 45, "forty-five": 45, sixty: 60, ninety: 90, ek: 1, do: 2, teen: 3, char: 4, chaar: 4, paanch: 5, chhe: 6, एक: 1, दो: 2, तीन: 3, चार: 4, छह: 6 };
+const NUMBER = new RegExp(`(?<![\\p{L}\\p{M}-])(${Object.keys(NUMBERS).sort((a, b) => b.length - a.length).join("|")})(?= (?:(?:working|calendar|business|bank) )?(?:days?|din|दिन|weeks?|haft|हफ्त|months?|mahin|महीन))`, "giu");
+/** "two months" as "2 months". Only before a length of time, so "do" and "one" stay words elsewhere. */
+const inDigits = (text) => text.replace(NUMBER, (word) => NUMBERS[word.toLowerCase()]);
 const daysIn = (text) => {
   const m = DAYS.exec(text);
   if (!m) return 0;
@@ -20,7 +24,7 @@ const daysIn = (text) => {
 const RULES = [
   {
     id: "succession", name: "A succession certificate, probate or court order",
-    asks: /succession|probate|letters? of administration|court (?:order|certificate|decree|paper)|court se|उत्तराधिकार|कोर्ट|न्यायालय|varis(?:ana)? (?:certificate|praman)/i,
+    asks: /succession|probate|letters? of administration|court (?:order|certificate|decree|paper)|court se|(?:go|going|went|come|apply) (?:first )?(?:to|through|from) (?:the |a )?(?:civil )?court|court (?:jao|jaana|jana)|उत्तराधिकार|कोर्ट|न्यायालय|varis(?:ana)? (?:certificate|praman)/i,
     rule: (c) => {
       if (c.nominee === "yes") return no(c.locker ? "21" : "9", c.locker ? "With a nominee, a locker needs no succession certificate, probate or indemnity bond, unless the nomination itself has a problem." : "With a nominee, the bank may not insist on a succession certificate, letter of administration or probate, whatever the amount. Only a court order can stop the payment.", "settle the claim on the three documents the directions list: the claim form in Annex I-A, the death certificate, and the nominee's identity and address proof");
       if (c.dispute) return yes("11(b)", "When heirs disagree, the bank may wait for a court document.");
@@ -34,7 +38,7 @@ const RULES = [
   },
   {
     id: "surety", name: "A surety or guarantor",
-    asks: /suret(?:y|ies)|guarantor|guarantee|zamanat|jamanat|zamin|jamin|जमानत|गारंट/i,
+    asks: /suret(?:y|ies)|(?:people|persons?|someone|friends?|neighbou?rs?|relatives?|customers?|log) (?:as|for) (?:a )?(?:security|guarant)|guarantor|guarantee|zamanat|jamanat|zamin|jamin|जमानत|गारंट/i,
     rule: (c) => {
       if (c.nominee === "yes") return no("9", "With a nominee, the bank may not ask anyone for a surety, whatever the amount.", "drop the request for a surety");
       if (c.will || c.dispute) return no("11(c)", "In a claim with a will or a dispute, the bank may not insist on a surety from someone else.", "drop the request for a surety");
@@ -50,12 +54,12 @@ const RULES = [
   },
   {
     id: "heir-certificate", name: "A legal heir certificate",
-    asks: /legal heir (?:certificate|cert|praman)|heirship|varis(?:an)? praman|वारिस/i,
+    asks: /legal heir (?:certificate|cert|praman)|heirship|varis(?:an)? praman|वारिस[^।]{0,12}(?:प्रमाण|सर्टिफिकेट)/i,
     rule: (c) => (c.nominee === "yes" ? no(c.locker ? "18" : "9", "With a nominee, it is not among the papers the bank should ask for.", "settle the claim on the claim form, the death certificate and the nominee's identity and address proof") : c.nominee === "no" ? depends(c.locker ? "23(b)" : over(c) ? "10(b)" : "10(a)", c.locker || over(c) ? "It is one of two choices. A sworn affidavit in Annex I-E, by someone who knows the family, does the same job." : "It is one of two choices. A declaration in Annex I-E, by someone who knows the family, does the same job.", "accept Annex I-E, signed by an independent person who knows the family, in its place") : depends("9 and 10", "Not needed with a nominee. Without one, it is one of two choices.", "tell me in writing whether a nominee is registered")),
   },
   {
     id: "all-heirs", name: "Signatures from every heir",
-    asks: /(?:all|every|sabhi|saare|sab) (?:the )?(?:legal )?(?:heirs?|family members?|children|bachche|varis|waris)|no[- ]?objection|\bnoc\b|disclaimer|सभी (?:वारिस|बच्चे)/i,
+    asks: /(?:all|every|sabhi|saare|sab) (?:the )?(?:legal )?(?:heirs?|family members?|children|bachche|varis|waris)|no[- ]?objection|\bnoc\b|disclaimer|सभी (?:वारिस|बच्चे)|(?:भाई|भाइ|बहन|बेट|बच्च|वारिस|परिवार)[^।.,?!]{0,40}(?:हस्ताक्षर|दस्तखत|साइन)|\b(?:brothers?|sisters?|siblings?|sons?|daughters?|children|kids|heirs?|relatives|famil(?:y|ies)|bhai(?:yon|yo)?|beh[ae]n(?:on|o)?|bachche|bachchon|bet[aei]|betiyon|varis|waris)\b(?:(?!\b(?:nominee|or|ya)\b)[^.;,?!।]){0,40}\b(?:sign(?:s|ed|ing|atures?)?|sahi|dastakhat|consent)\b|\b(?:sign(?:s|ed|ing|atures?)?|sahi|dastakhat|consent)\b (?:of|from|by) (?:(?!\b(?:nominee|or|ya)\b)[^.;,?!।]){0,30}\b(?:brothers?|sisters?|siblings?|sons?|daughters?|children|kids|heirs?|relatives|famil(?:y|ies)|bhai(?:yon|yo)?|beh[ae]n(?:on|o)?|bachche|bachchon|bet[aei]|betiyon|varis|waris)\b/i,
     rule: (c) => (c.nominee === "yes" ? no("9", "With a nominee, the other heirs do not have to sign. The nominee receives the money on behalf of the heirs, whose own rights stay as they are.", "settle the claim with the nominee") : c.nominee === "no" ? yes("10(a)", "Heirs who are not claiming sign a no-objection letter, Annex I-D. Heirs who are claiming sign the claim form.") : depends("9 and 10", "Not needed with a nominee. Without one, heirs who are not claiming sign Annex I-D.", "tell me in writing whether a nominee is registered")),
   },
   {
@@ -65,12 +69,12 @@ const RULES = [
   },
   {
     id: "receipt", name: "No written acknowledgment",
-    asks: /(?:no|not|cannot|can't|won't|dont|don't|nahi|without) .{0,40}(?:receipt|acknowledg|in writing|written|likh ?kar|likhit)|(?:receipt|acknowledg\w*|likh ?kar|likhit) .{0,25}(?:nahi|not|no)|रसीद नहीं/i,
+    asks: /(?:no|not|cannot|can't|won't|dont|don't|nahi|without|refus\w*) .{0,40}(?:receipt|acknowledg|in writing|written|likh ?kar|likhit)|(?:receipt|acknowledg\w*|likh ?kar|likhit) .{0,25}(?:nahi|not|no)|रसीद नहीं/i,
     rule: () => no("29", "The bank must acknowledge the claim, list in writing any paper that is missing, and confirm in writing once it has them all.", "give me a written acknowledgment, with a list of anything that is missing"),
   },
   {
     id: "wait", name: "A wait of more than 15 days", asks: DAYS,
-    when: (text) => daysIn(text) > 15 && !/(?:last|past|pichhle|within|andar|before|for the) *$/i.test(text.slice(0, DAYS.exec(text).index)),
+    when: (text) => daysIn(text) > 15 && !/(?:last|past|pichhle|within|andar|before|for the) *$/i.test(text.slice(0, DAYS.exec(text).index)) && !/^ *(?:ago|back|pehle|earlier|old|पहले)/i.test(text.slice(DAYS.exec(text).index + DAYS.exec(text)[0].length)),
     rule: (c, text) => (c.locker ? no("32 and 34", "Once the bank has every paper, it has 15 calendar days to fix a day to open the locker. After that it owes you ₹5,000 for each day of delay.", "fix a day to open the locker within 15 calendar days") : no("31 and 33", `Once the bank has every paper, it has 15 calendar days to settle, not ${daysIn(text)}. If the delay is its fault, it must pay interest of at least the Bank Rate plus 4% a year.`, "settle the claim within 15 calendar days of receiving all the documents")),
   },
   {
@@ -104,13 +108,14 @@ export function checkBank(said, about = {}) {
   const outside = /\b(ppf|scss|senior citizens? sav|sukanya|ssy|nsc|kisan vikas)\b/i.test(said);
   const points = [];
   if (outside) return { points, outside, about: c };
-  for (const line of sentences(said)) {
+  for (const words of sentences(said)) {
+    const line = inDigits(words);
     for (const r of RULES) {
       const m = r.asks.exec(line);
       if (!m || (r.when && !r.when(line)) || points.some((p) => p.id === r.id)) continue;
       const clause = line.split(/,| but | and | lekin | par |।/i).find((part) => r.asks.test(part)) ?? line;
       if (r.id !== "receipt" && NOT_ASKED.test(clause)) continue;
-      points.push({ id: r.id, name: r.name, quote: line.slice(0, 220), ...r.rule(c, line) });
+      points.push({ id: r.id, name: r.name, quote: words.slice(0, 220), ...r.rule(c, line) });
     }
   }
   return { points, outside, about: c };

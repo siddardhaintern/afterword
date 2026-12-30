@@ -162,3 +162,15 @@ test("a scam checker may hear the amount, and still no private value", async () 
   assert.equal(overshared(said, [], {}, mayHear("Deepam Life's own assistant")).length, 1);
   assert.equal(readable("| Item | Next |\n| :--- | :--- |\n| Locker | Ask |"), "• Item. Next\n• Locker. Ask");
 });
+
+test("a demand for relatives' signatures is recognised however a family words it", () => {
+  const heirs = (said) => checkBank(said, { nominee: "yes" }).points.some((p) => p.name === "Signatures from every heir");
+  for (const said of ["The bank says all my brothers must sign", "all brothers and sisters have to sign", "my sisters should give their signature", "They want signatures from my brothers", "Every heir needs to sign the form", "saare bhai ke sign chahiye", "bhai aur behen dono ke dastakhat", "सभी भाइयों के हस्ताक्षर", "भाई के साइन चाहिए"]) assert.ok(heirs(said), said);
+  for (const said of ["I must sign the claim form", "My brother went to the bank. They asked for a death certificate.", "They asked for a guarantor to sign", "My son will design a form", "Come to the home branch with my sister"]) assert.ok(!heirs(said), said);
+});
+
+test("everyday wording of a bank's demand is recognised, and ordinary sentences are not", () => {
+  const names = (said) => checkBank(said, { nominee: "yes" }).points.map((p) => p.id).join();
+  for (const [said, id] of [["Come back after two months", "wait"], ["It takes forty five working days", "wait"], ["Teen mahine lagenge", "wait"], ["दो महीने लगेंगे", "wait"], ["They refused to give a receipt", "receipt"], ["Go to court first", "succession"], ["Pehle court jao", "succession"], ["Bring two people as security", "surety"]]) assert.equal(names(said), id, said);
+  for (const said of ["He died two months ago", "He died 2 months ago", "Papa do mahine pehle guzar gaye", "It takes two weeks", "Give me one day", "We went to the bank", "The court is near the bank"]) assert.equal(names(said), "", said);
+});
