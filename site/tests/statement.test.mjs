@@ -150,8 +150,8 @@ test("the shared look-ups answer other sites without any family's data", () => {
   assert.equal(demand.points[0].paragraph, "9");
   assert.equal(bankDemandAction().execute({ said: "Wear a hat" }).ok, false);
   const line = statementLineAction().execute({ text: "PMJJBY RENEWAL", direction: "out", amount: 436 });
-  assert.match(line.canMean, /PMJJBY/);
-  assert.equal(line.thisPaymentCoversDeathsUntil, undefined);
+  assert.match(line.looksLike, /PMJJBY/);
+  assert.equal(line.coverYearWouldEnd, undefined);
   assert.equal(statementLineAction().execute({ text: "UPI-TEA STALL", direction: "out", amount: 20 }).ok, false);
 });
 

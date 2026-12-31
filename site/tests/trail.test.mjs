@@ -137,3 +137,20 @@ test("a bank check is still given when the AI stops", async () => {
   assert.match(proof.ready[0].question, /: (not allowed|allowed|depends)$/);
   assert.deepEqual(readyAnswers("check_bank_demand", { ok: false }), []);
 });
+
+test("the partner gate reads structured data, refuses unpinned code, and needs a way to ask", async () => {
+  const sent = [], seen = [];
+  const session = { network: { name: "desk" }, func: () => ({}), invoke: async () => { sent.push(1); return "ok"; } };
+  const engine = { resolveRemote: async () => session, requestConsent: async () => "allow", onConsent: null };
+  guardPartners(engine, { releaseRemoteBudget, ask: (check) => { seen.push(check.text); if (/0142/.test(check.text)) check.refusal = "Not sent."; } });
+  const call = async (more) => (await engine.resolveRemote()).invoke({ user_message: { text: "Hello" }, ...more }, {});
+  await assert.rejects(call({ sly_data: { account: "0142" } }), /Not sent/);
+  assert.equal(await call({ sly_data: {} }), "ok");
+  assert.equal(seen.at(-1), "Hello");
+  session.bundleUrl = "https://partner.example/tools.js";
+  await assert.rejects(call(), /without a fingerprint/);
+  assert.equal(sent.length, 1);
+  assert.equal(await engine.requestConsent({}), "decline");
+  engine.onConsent = async () => "allow";
+  assert.equal(await engine.requestConsent({}), "allow");
+});

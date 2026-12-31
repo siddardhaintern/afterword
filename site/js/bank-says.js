@@ -80,7 +80,7 @@ const RULES = [
   {
     id: "penalty", name: "A penalty for closing a fixed deposit early",
     asks: /penal|penalty|charge.{0,25}(?:premature|break|early)|premature|(?:fd|fixed deposit).{0,40}(?:maturity|mature|cannot be (?:closed|broken)|lock)|todne|जुर्माना/i,
-    rule: () => no("13", "After a depositor's death, a fixed deposit can be closed early without a penalty, even in a lock-in period. RBI requires banks to put this in the account opening form.", "close the deposit without a penal charge"),
+    rule: (c, text, maybe) => maybe ? depends("13", "It is not clear that the bank has charged a penalty. It should not: after a depositor's death, a fixed deposit can be closed early without one, even in a lock-in period. Ask the bank to confirm that before you close it.") : no("13", "After a depositor's death, a fixed deposit can be closed early without a penalty, even in a lock-in period. RBI requires banks to put this in the account opening form.", "close the deposit without a penal charge"),
   },
   {
     id: "too-late", name: "It is too late to claim",
@@ -94,7 +94,36 @@ const RULES = [
   },
 ];
 
-const NOT_ASKED = /(?:\bno need\b|not (?:be )?(?:needed|required|necessary)|(?:do(?:es)?n'?t|do(?:es)? not|will not|won't) (?:need|require|ask|insist)|without (?:a |any |the )?$|zaroorat nahi|zarurat nahi|nahi chahiye|नहीं चाहिए|ज़?रूरत नहीं)/i;
+const NOT_ASKED = /(?:\bno need\b|not (?:be )?(?:needed|required|necessary)|(?:\b(?:do|does|did|has|have|had|will|would|is|was)(?: not|n'?t)|\bnever|no longer) (?:\w+ )?(?:need|require|ask|insist|want|demand|take (?:\d|that|more|long))|without (?:asking|needing|requiring|insisting)|without (?:a |any |the )?$|\b(?:waived?|waiving|withdrew|withdrawn|dropped|cancelled)\b|zaroorat nahi|zarurat nahi|nahi (?:chahiye|maang|mang)|नहीं (?:चाहिए|मांग|माँग)|ज़?रूरत नहीं)/i;
+// "Will not waive it" and "nothing except it" are demands, although they hold a "not".
+const STILL_ASKED = /\b(?:refus\w*|won'?t|not|never|cannot|can'?t|denied|declin\w*)\b.{0,25}\b(?:waiv|refund|withdr|drop|cancel|remov|revers|return)|\b(?:except|unless|other than|until|anything but)\b/i;
+const NO_PENALTY = /\b(?:no|zero|nil|without|free of)\b(?: \w+){0,2} (?:penal|charge)|(?:\b(?:do|does|did|has|have|had|will|would|is|was)(?: not|n'?t)|\bnever) (?:\w+ ){0,3}(?:charg|levi|levy|appl|impos|deduct|collect|cut|ask|take|took|penal)|\b(?:waive|refund|revers|return|remov|cancel)\w*|(?:penalty|charge|jurmana)\b.{0,15}\bnahi|जुर्माना नहीं/i;
+const ONLY_MAYBE = /\b(?:may|might|could|if|whether|shayad|ho sakta)\b|शायद|\?/i;
+
+/** Whether a clause really makes the demand: "yes", "no" or "maybe". */
+function demanded(id, clause) {
+  const still = STILL_ASKED.test(clause);
+  if (id === "penalty") {
+    if (/\b(?:refus\w*|won'?t|not|cannot|can'?t|never)\b.{0,40}\bwithout\b/i.test(clause) || still) return "yes";
+    if (NO_PENALTY.test(clause)) return "no";
+    return ONLY_MAYBE.test(clause) ? "maybe" : "yes";
+  }
+  return id !== "receipt" && NOT_ASKED.test(clause) && !still ? "no" : "yes";
+}
+
+// PPF and similar schemes are run by banks, but RBI's directions leave them out.
+const SCHEME = "(?:ppf|scss|senior citizens?'? sav\\w*(?: scheme)?|sukanya(?: samriddhi)?|ssy|nsc|kvp|kisan vikas(?: patra)?|पीपीएफ|सुकन्या)";
+const BANKED = "(?:savings?|current|fd|fixed deposit|term deposit|rd|recurring(?: deposit)?|locker|bank account|joint account|बचत|लॉकर|एफडी)";
+const LEFT_OUT = "\\b(?:not|except|excluding|other than|apart from)(?: (?:for|from|in|on|about))?(?: (?:the|a|an|his|her|their|my|our))? ";
+/** Which products a piece of text is about, leaving out any it only rules out ("not the PPF"). */
+function productsIn(text) {
+  const kept = text.replace(new RegExp(`${LEFT_OUT}(?:${SCHEME}|${BANKED})`, "gi"), " ");
+  const scheme = new RegExp(`(?<![\\p{L}\\p{M}])${SCHEME}(?![\\p{L}\\p{M}])`, "iu"), banked = new RegExp(`(?<![\\p{L}\\p{M}])${BANKED}(?![\\p{L}\\p{M}])`, "iu");
+  return { scheme: scheme.test(kept), banked: banked.test(kept.replace(new RegExp(SCHEME, "gi"), " ")) };
+}
+// "a PPF and a savings account" is one list, so it stays in one piece.
+const LIST = new RegExp(` and (?=(?:(?:for|on|in) )?(?:(?:the|a|an|his|her|their|my|our) )?(?:${SCHEME}|${BANKED})(?: (?:account|deposit)s?)?\\s*(?:[.,;?!]|$))`, "gi");
+const clausesOf = (line) => line.replace(LIST, " & ").split(/,|;| but | and | while | whereas | lekin | par |।/i);
 const sentences = (text) => String(text).slice(0, 4000).split(/(?<=[.!?।;])\s+|\n+/).map((s) => s.trim()).filter(Boolean);
 
 /**
@@ -104,21 +133,28 @@ const sentences = (text) => String(text).slice(0, 4000).split(/(?<=[.!?।;])\s+
  */
 export function checkBank(said, about = {}) {
   const c = { nominee: "unsure", amount: "unsure", cooperative: false, will: false, dispute: false, locker: /locker|लॉकर/i.test(said), ...about };
-  // PPF and similar schemes are run by banks, but RBI's directions leave them out.
-  const outside = /\b(ppf|scss|senior citizens? sav|sukanya|ssy|nsc|kisan vikas)\b/i.test(said);
+  const all = productsIn(String(said));
   const points = [];
-  if (outside) return { points, outside, about: c };
+  if (all.scheme && !all.banked) return { points, outside: true, about: c };
+  let current = { scheme: false, banked: true };
   for (const words of sentences(said)) {
     const line = inDigits(words);
+    // A sentence that names no product is about the one before it.
+    const named = productsIn(line);
+    if (named.scheme || named.banked) current = named;
     for (const r of RULES) {
       const m = r.asks.exec(line);
       if (!m || (r.when && !r.when(line)) || points.some((p) => p.id === r.id)) continue;
-      const clause = line.split(/,| but | and | lekin | par |।/i).find((part) => r.asks.test(part)) ?? line;
-      if (r.id !== "receipt" && NOT_ASKED.test(clause)) continue;
-      points.push({ id: r.id, name: r.name, quote: words.slice(0, 220), ...r.rule(c, line) });
+      const parts = clausesOf(line).filter((part) => r.asks.test(part));
+      const clause = parts.find((part) => { const p = productsIn(part); return (p.banked || !p.scheme) && demanded(r.id, part) !== "no"; }) ?? (parts.length ? "" : line);
+      if (!clause) continue;
+      const here = productsIn(clause), scope = here.scheme || here.banked ? here : current;
+      const sure = demanded(r.id, clause);
+      if ((scope.scheme && !scope.banked) || sure === "no") continue;
+      points.push({ id: r.id, name: r.name, quote: words.slice(0, 220), ...r.rule(c, line, sure === "maybe") });
     }
   }
-  return { points, outside, about: c };
+  return { points, outside: all.scheme, about: c };
 }
 
 /** A polite letter that quotes the rule for each demand the bank should not make. */

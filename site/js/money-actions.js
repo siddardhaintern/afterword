@@ -3,7 +3,11 @@
 import { checkBank, RULE_LINKS } from "./bank-says.js";
 import { explain } from "./found.js";
 import { AMOUNT, NOMINEE, SOURCES } from "./rules.js";
-import { findMoney } from "../statement/find-money.js";
+import { cameBack, coveredUntil, whatIsThis } from "../statement/find-money.js";
+
+/** True for a day that exists, so 31 February is refused. */
+const realDay = (iso) => /^\d{4}-\d\d-\d\d$/.test(iso) && new Date(`${iso}T00:00:00Z`).toJSON()?.startsWith(iso);
+const PAYS = { pmjjby: "₹2 lakh for a death from any cause", pmsby: "₹2 lakh, only for a death by accident" };
 
 const flag = (description) => ({ type: "boolean", description });
 
@@ -23,10 +27,11 @@ export function bankDemandAction(extra = {}) {
     },
     execute: ({ said, ...about }) => {
       const { points, outside } = checkBank(said, about);
-      if (outside) return { ok: false, reason: "PPF, SSY, SCSS and similar schemes have their own rules, which this check does not cover." };
+      if (outside && !points.length) return { ok: false, reason: "PPF, SSY, SCSS and similar schemes have their own rules, which this check does not cover." };
       if (!points.length) return { ok: false, reason: "The RBI directions this site checks say nothing about that. Do not guess." };
       return {
         ok: true,
+        ...(outside ? { appliesTo: "Only the bank accounts, deposits and lockers. PPF, SSY, SCSS and similar schemes have their own rules, which this check does not cover. Say so." } : {}),
         points: points.map((p) => ({ about: p.name, verdict: { no: "not allowed", yes: "allowed", depends: "depends" }[p.verdict], rule: p.says, paragraph: p.para || undefined, source: (p.source ? RULE_LINKS[p.source] : RULE_LINKS.rbi).url })),
         ifTheBankInsists: "Ask for the reason in writing. With no answer in 30 days, or a bad one, the RBI Ombudsman takes complaints at https://cms.rbi.org.in, within the next 90 days.",
       };
@@ -45,16 +50,23 @@ export function statementLineAction(extra = {}) {
       properties: {
         text: { type: "string", maxLength: 200, description: "The words on the line, such as PMJJBY RENEWAL. Leave out account numbers and people's names." },
         direction: { type: "string", enum: ["out", "in"], description: "out for a debit, in for a credit." },
-        amount: { type: "number", minimum: 0, description: "The amount in rupees, if known." },
-        date: { type: "string", format: "date", description: "The date of the line as YYYY-MM-DD, if known." },
+        amount: { type: "number", minimum: 0, description: "The amount in rupees, as printed. Without it, no cover or benefit can be named." },
+        date: { type: "string", format: "date", description: "The date of the line as YYYY-MM-DD, as printed. Never guess it." },
       },
     },
-    execute: ({ text, direction, amount = 0, date }) => {
-      const paid = amount || 0.01;
-      const [find] = findMoney([{ date: date || "2026-06-01", text, debit: direction === "out" ? paid : 0, credit: direction === "in" ? paid : 0, balance: null }]).finds;
-      if (!find) return { ok: false, reason: "This line does not match anything a family would usually claim. It may be an ordinary payment." };
-      const t = explain(find);
-      return { ok: true, canMean: t.title, ...(["pmjjby", "pmsby"].includes(find.kind) ? { pays: find.kind === "pmjjby" ? "₹2 lakh for a death from any cause, while the cover is in force" : "₹2 lakh, only for a death by accident, while the cover is in force", ...(date ? { thisPaymentCoversDeathsUntil: find.coveredUntil } : {}) } : {}), next: t.next, source: t.source ? SOURCES[t.source].url : undefined, caution: "A sign, not a promise. The organisation decides the claim." };
+    execute: ({ text, direction, amount, date }) => {
+      if (amount !== undefined && !(Number.isFinite(amount) && amount > 0)) return { ok: false, reason: "Not enough evidence: a line with no money on it shows no payment. Ask for the amount printed on the statement." };
+      if (cameBack(text)) return { ok: false, reason: "This line looks like a payment that failed or came back. It is not evidence of cover. Ask the bank whether the payment was made again." };
+      // With no amount, only the words can speak. Infinity matches none of the tests on price.
+      const paid = amount ?? Infinity;
+      const find = whatIsThis({ text, debit: direction === "out" ? paid : 0, credit: direction === "in" ? paid : 0 });
+      if (!find) return { ok: false, reason: "This line does not match anything a family would usually claim. It may be an ordinary payment, or too small to be a premium." };
+      const t = explain({ ...find, state: "ask", times: 1, amount: amount ?? 0, last: date ?? "" });
+      const result = { ok: true, looksLike: t.title, next: t.next, source: t.source ? SOURCES[t.source].url : undefined, caution: "A sign, not proof. This does not show that anyone was enrolled, that cover was active or that a claim will be paid. Only the organisation can confirm that." };
+      if (!PAYS[find.kind]) return result;
+      if (amount === undefined) return { ...result, missing: "The amount. Without it, do not name a benefit or a period of cover." };
+      const scheme = { ...result, schemePays: `${PAYS[find.kind]}, if the bank confirms that the cover was active` };
+      return date && realDay(date) ? { ...scheme, coverYearWouldEnd: coveredUntil(date) } : { ...scheme, missing: "A real date for this line. Without it, do not name a period of cover." };
     },
     ...extra,
   };

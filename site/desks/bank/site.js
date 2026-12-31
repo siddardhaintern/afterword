@@ -166,18 +166,33 @@ export class AssistantMount {
    * Focus the card while it waits, then put focus back in the chat.
    *
    * :param info: What the card shows, such as the partner's label and host and the request.
-   * :return: The card's answer, unchanged: "allow", "always" or "decline". The runtime
+   * :return: The card's answer: "allow" or "decline". The runtime
    *   declines the call when this returns anything else.
    */
   static async consent(info) {
     // defaultConsent() adds the card at once. The card has no role, and the stylesheet
     // hides the status line while it waits, so name the card and focus its title.
     const answer = AssistantMount.defaultConsent(info);
+    AssistantMount.showWholeRequest(info);
     AssistantMount.focusConsentCard();
     const decision = await answer;
     // Answering the card removes its buttons, so focus may fall to the page body.
     AssistantMount.keepFocusInChat();
     return decision;
+  }
+
+  /**
+   * The runtime's card shows the first 140 characters of a request, and can allow every
+   * later one unseen. Show the whole request, and ask each time.
+   */
+  static showWholeRequest({ requestText }) {
+    const card = [...document.querySelectorAll("#ns-msgs .ns-consent")].at(-1);
+    card?.querySelector('[data-d="always"]')?.remove();
+    const text = card?.querySelector(".ns-consent-req");
+    if (text && requestText) {
+      text.textContent = `“${requestText}”`;
+      text.before("This is everything that will be sent:");
+    }
   }
 
   /**

@@ -14,7 +14,7 @@ const TEXT = {
       ? `${rupees(f.amount)} a year buys ₹2 lakh of life cover. It pays for a death from any cause, on any day up to ${longDate(f.coveredUntil)}.`
       : `This small yearly debit buys ₹2 lakh of life cover. The last one here paid for deaths up to ${longDate(f.coveredUntil)}, so look for a later one on another account.`,
     next: f.firstMonth ? "It started less than 30 days before the death. In that first month only an accident is covered. Ask the bank whether it was a renewal." : "Ask this bank for the claim form. The procedure says preferably within 30 days, so go soon, but ask even if that has passed.",
-    caution: "The bank must confirm it. The cover ends at 55, and pays once even if several accounts were charged.",
+    caution: "A payment is a sign of cover, not proof. The bank must confirm it. The cover ends at 55, and pays once even if several accounts were charged.",
     add: [{ type: "cover", label: "PMJJBY life cover" }],
   }),
   pmsby: (f) => ({

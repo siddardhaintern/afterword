@@ -21,6 +21,8 @@ const SCAM = { url: "https://mrityunjay1199.github.io/asli-ya-nakli-web/asli_ya_
 const SKILL = "vendor/agentify-website";
 const template = readFileSync(`${SKILL}/templates/network.hocon`, "utf8");
 const shared = (key) => template.match(new RegExp(`"${key}": """([\\s\\S]*?)"""`))[1];
+// The desks get the same content policy and referrer rule as the main page.
+const POLICY = readFileSync("site/index.html", "utf8").match(/<meta http-equiv="Content-Security-Policy"[^>]*>\s*<meta name="referrer"[^>]*>/)[0];
 const write = (path, text) => writeFileSync(path, typeof text === "string" ? text : `${JSON.stringify(text, null, 2)}\n`);
 
 const REQUEST = { type: "object", properties: { request: { type: "string", description: "The request in plain language, with every detail needed. This agent cannot see the chat." } }, required: ["request"] };
@@ -109,7 +111,7 @@ async function buildDesk(d) {
   write(`${dir}/site.js`, mount);
   const rows = Object.entries(d.facts).map(([k, v]) => `<dt>${LABELS[k]}</dt><dd>${esc(v)}</dd>`).join("\n");
   write(`${dir}/index.html`, `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="en"><head><meta charset="utf-8">${POLICY}<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${d.name}: after a death (sample)</title><link rel="agent-manifest" href="agent-manifest.json"><link rel="icon" href="../../icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../styles.css"><link rel="stylesheet" href="../desk.css"><script type="module" src="site.js"></script></head>
 <body><header class="top"><p class="name">${d.name}</p><nav><a href="${base}">Back to Afterword</a></nav></header>

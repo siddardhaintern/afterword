@@ -38,8 +38,21 @@ const BOUNCE = /(RETURN|RTN|UNPAID|BOUNCE|INSUFFICIENT|DISHONOU?R|REJECT|REVERSA
 const PERSONAL = / (UPI|IMPS|NEFT|RTGS|POS|ATM|ECOM) /;
 const PULLED = / (ACH|NACH|ECS|SI|EMANDATE|MANDATE|AUTOPAY|ACHDR|NACHDR|ACHD|NACHD|DIRECT DEBIT) /;
 
+/** Which government cover a line names, whatever its amount or direction. */
+function coverNamed(text) {
+  const s = squeeze(text), w = spaced(text);
+  if (/PMJJ|JEEVANJYOTI|JEEVANJYOTHI| JJBY /.test(s) || / (JJBY|PM JJBY|PMJJBY) /.test(w)) return "pmjjby";
+  if (/PMSBY|SURAKSHABIMA|PMSURAKSHA/.test(s) || / (SBY|PMSB) /.test(w)) return "pmsby";
+  return "";
+}
+// The lowest price either cover has had for part of a year is above these. A smaller debit is a fee or a test.
+const LEAST = { pmjjby: 80, pmsby: 10 };
+
+/** True when a line says that the payment failed or came back. */
+export const cameBack = (text) => BOUNCE.test(squeeze(text)) || / (REV|REVERSED|REFUND|REFUNDED) /.test(spaced(text));
+
 /** The cover year runs 1 June to 31 May. A premium taken in late May pays for the year ahead. */
-function coveredUntil(debitedOn) {
+export function coveredUntil(debitedOn) {
   const [y, m, d] = debitedOn.split("-").map(Number);
   return `${m > 5 || (m === 5 && d >= 15) ? y + 1 : y}-05-31`;
 }
@@ -62,8 +75,8 @@ export function whatIsThis(row) {
   const out = row.debit > 0, inn = row.credit > 0;
   const amount = row.debit || row.credit;
   const hit = (kind, who = "") => ({ kind, who });
-  if (/PMJJ|JEEVANJYOTI|JEEVANJYOTHI| JJBY /.test(s) || / (JJBY|PM JJBY|PMJJBY) /.test(w)) return out ? hit("pmjjby") : null;
-  if (/PMSBY|SURAKSHABIMA|PMSURAKSHA/.test(s) || / (SBY|PMSB) /.test(w)) return out ? hit("pmsby") : null;
+  const cover = coverNamed(row.text);
+  if (cover) return out && row.debit >= LEAST[cover] ? hit(cover) : null;
   if (/ATALPENSION|APYCONTRI/.test(s) || / APY /.test(w)) return hit("apy");
   if (/NPSTRUST|NATIONALPENSION|PROTEAN|ENPS/.test(s) || / NPS /.test(w)) return hit("nps");
   if (GOLD.test(s)) return hit("gold", /MUTHOOT/.test(s) ? "Muthoot" : /MANAPPURAM/.test(s) ? "Manappuram" : "");
@@ -115,6 +128,14 @@ export function findMoney(rows, { about = { holder: "", ifsc: "", nominee: "" },
   const groups = new Map();
   const bounced = [];
   for (const [index, row] of rows.entries()) {
+    // A premium that came back bought nothing, so it cancels the payment it returns.
+    const returned = row.credit > 0 && groups.get(coverNamed(row.text))?.rows;
+    if (returned) {
+      const paid = returned.findLastIndex((r) => r.debit === row.credit);
+      if (paid >= 0) returned.splice(paid, 1);
+      if (!returned.length) groups.delete(coverNamed(row.text));
+      continue;
+    }
     const meaning = ownAccount(row, about, codes) ?? whatIsThis(row);
     if (!meaning) continue;
     const s = squeeze(row.text);

@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; frame-src 'self' https: http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Need to Know: share only what each recipient needs</title>
 <meta name="description" content="A small open-source module that limits which facts an agent may pass to which recipient.">
@@ -57,19 +59,6 @@ guardPartners(engine, {
   <h2>Its limits</h2>
   <p>The check finds exact values, not rewording: it catches "12 Sample Road" but not "the house by the lake". Use <code>share</code> to choose what an agent sees in the first place, and <code>leaks</code> as a second check.</p>
 </main>
-<script type="module">
-import { needToKnow } from "./need-to-know.js";
-const fields = { name: "Name", date: "Date", address: "Address", allergy: "Allergy" };
-const rules = needToKnow({ fields, allow: { bakery: ["name", "date", "allergy"], courier: ["name", "address"] } });
-const record = { name: "Asha Example", date: "14 March", address: "12 Sample Road", allergy: "nut allergy" };
-const $ = (id) => document.getElementById(id);
-function check() {
-  const found = rules.leaks($("recipient").value, $("text").value, record).map((key) => fields[key].toLowerCase());
-  $("result").textContent = found.length ? `Hold it. This recipient does not need: ${found.join(", ")}.` : "Fine to send. No withheld fact was found.";
-}
-$("recipient").addEventListener("change", check);
-$("text").addEventListener("input", check);
-check();
-</script>
+<script type="module" src="try-it.js"></script>
 </body>
 </html>

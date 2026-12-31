@@ -259,7 +259,8 @@ export class MoneyView {
     }));
     const msg = $("#bank-msg");
     msg.replaceChildren();
-    if (outside) { msg.textContent = "PPF, Sukanya Samriddhi, senior citizens' savings and similar schemes have their own rules. The RBI directions this page checks leave them out (paragraph 6b)."; return; }
+    if (outside && !points.length) { msg.textContent = "PPF, Sukanya Samriddhi, senior citizens' savings and similar schemes have their own rules. The RBI directions this page checks leave them out (paragraph 6b)."; return; }
+    if (outside) msg.append(el("p", { textContent: "This covers only the bank accounts, deposits and lockers you mentioned. PPF, Sukanya Samriddhi, senior citizens' savings and similar schemes have their own rules (paragraph 6b)." }));
     if (!points.length) { msg.textContent = "I found nothing in that which the RBI rules speak about. Type what the bank asked for, such as a certificate, a guarantor, a waiting time or a branch."; return; }
     const text = replyToBank(points, longDate(this.app.file.today()));
     if (text) {
