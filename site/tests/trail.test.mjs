@@ -156,6 +156,6 @@ test("the partner gate reads structured data, refuses unpinned code, and needs a
 });
 
 test("the page itself spots a fee before a claim, or a request for a code", () => {
-  for (const said of ["Your father's claim is approved. To release it, pay a processing fee of Rs 4,999 today by UPI", "Claim ke liye 2000 fees abhi bhejo", "They want GST deposited, then the officer will transfer it. Pay within 2 hours", "The caller asked me to share the OTP", "OTP batao", "क्लेम के लिए आज फीस भेजें"]) assert.ok(payFirst(said), said);
-  for (const said of ["What did you find in the statement?", "Do we have to pay his loan?", "The bank charged a penalty for closing the FD", "What do I do about the ATM PIN?", "There is a nominee. Which papers do I send?", "Is there a tax on gold jewellery?", "Can I still use her UPI PIN?"]) assert.ok(!payFirst(said), said);
+  for (const said of ["Your father's claim is approved. To release it, pay a processing fee of Rs 4,999 today by UPI", "Claim ke liye 2000 fees abhi bhejo", "They want GST deposited, then the officer will transfer it. Pay within 2 hours", "They will release his insurance money if I pay 5,000 rupees first by UPI. Is it real?", "The caller asked me to share the OTP", "OTP batao", "क्लेम के लिए आज फीस भेजें"]) assert.ok(payFirst(said), said);
+  for (const said of ["What did you find in the statement?", "Do we have to pay his loan?", "Do I pay the loan first, or register the death today?", "The bank charged a penalty for closing the FD", "What do I do about the ATM PIN?", "There is a nominee. Which papers do I send?", "Is there a tax on gold jewellery?", "Can I still use her UPI PIN?"]) assert.ok(!payFirst(said), said);
 });

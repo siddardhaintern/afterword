@@ -268,13 +268,14 @@ const addLinks = (line, sources) => sources.forEach((s, i) => line.append(i ? ";
 const PAY = /\b(?:pay|paid|send|transfer|deposit|bhej\w*|bharo|bharna|jama)\b|भेज|भुगतान|जमा/i;
 const FEE = /\b(?:fees?|charges?|tax|gst|deposit|advance|token)\b|शुल्क|फीस/i;
 const HURRY = /\b(?:releas\w*|approved|unlock|today|immediately|urgent\w*|within \d+ (?:hours?|minutes?)|upi|qr|cancel\w*|officer|agent|do not tell|don'?t tell|aaj|turant|abhi)\b|आज|तुरंत/i;
+const BY_UPI_FIRST = /\b(?:pay|send|transfer)\b.{0,30}\bfirst\b.{0,15}\b(?:upi|qr)\b|\b(?:upi|qr)\b.{0,20}\bfirst\b/i;
 const SECRET = /\b(?:share|send|tell|give|forward|enter|batao|bata|bhejo?|de do|dijiye)\b.{0,40}\b(?:otp|upi pin|atm pin|cvv|password)\b|\b(?:otp|upi pin|atm pin|cvv|password)\b.{0,30}\b(?:share|send|tell|give|batao|bata|bhejo?|maang\w*|asking|asked)\b|ओटीपी/i;
 
 /**
  * Whether a message asks for money before money is paid out, or for a secret code. A partner's
  * scam checker can miss this, and so can an AI, so the page looks for itself.
  */
-export const payFirst = (text) => (PAY.test(text) && FEE.test(text) && HURRY.test(text)) || SECRET.test(text);
+export const payFirst = (text) => (PAY.test(text) && FEE.test(text) && HURRY.test(text)) || BY_UPI_FIRST.test(text) || SECRET.test(text);
 
 /** The page's own warning. It stays, whatever any assistant answered. */
 export const drawPayWarning = (turn) => (payFirst(turn.asked) ? el("p", { className: "proof bad" }, "This page's own check: do not pay, and do not share a code. Being asked for a fee before a claim is paid, or for an OTP or PIN, is a common sign of fraud, even if a checker found nothing. Call the insurer or bank on the number on your passbook or policy. If money has already gone, call 1930, the national cybercrime helpline.") : null);
