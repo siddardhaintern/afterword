@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { guardPartners } from "../need-to-know/partner-gate.js";
 import { parseExternalAgent } from "../runtime/kernel.js";
 import { consumeRemoteBudget, releaseRemoteBudget } from "../runtime/runner.js";
-import { Trail, found, overshared, privacyLine, proofOf, readable, readyAnswers, sourcesIn } from "../js/trail.js";
+import { Trail, found, overshared, payFirst, privacyLine, proofOf, readable, readyAnswers, sourcesIn } from "../js/trail.js";
 
 const VALUES = { "your name": "Meera Example", "your phone number": "98765 43210", "the number for Sahyadri Bank": "0142", "the registration number": "" };
 const chat = (content, system = "") => JSON.stringify({ messages: [{ role: "system", content: system }, { role: "user", content }] });
@@ -153,4 +153,9 @@ test("the partner gate reads structured data, refuses unpinned code, and needs a
   assert.equal(await engine.requestConsent({}), "decline");
   engine.onConsent = async () => "allow";
   assert.equal(await engine.requestConsent({}), "allow");
+});
+
+test("the page itself spots a fee before a claim, or a request for a code", () => {
+  for (const said of ["Your father's claim is approved. To release it, pay a processing fee of Rs 4,999 today by UPI", "Claim ke liye 2000 fees abhi bhejo", "They want GST deposited, then the officer will transfer it. Pay within 2 hours", "The caller asked me to share the OTP", "OTP batao", "क्लेम के लिए आज फीस भेजें"]) assert.ok(payFirst(said), said);
+  for (const said of ["What did you find in the statement?", "Do we have to pay his loan?", "The bank charged a penalty for closing the FD", "What do I do about the ATM PIN?", "There is a nominee. Which papers do I send?", "Is there a tax on gold jewellery?", "Can I still use her UPI PIN?"]) assert.ok(!payFirst(said), said);
 });

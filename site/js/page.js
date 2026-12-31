@@ -8,7 +8,7 @@ import { SOURCES, TYPES } from "./rules.js";
 import { FIELDS, learns } from "./disclosure.js";
 import { MoneyView } from "./money-view.js";
 import { QUESTIONS } from "./questions.js";
-import { Trail, agentName, drawProof, drawTurn, mayHear, overshared, play } from "./trail.js";
+import { Trail, agentName, drawPayWarning, drawProof, drawTurn, mayHear, overshared, play } from "./trail.js";
 
 const $ = (s) => document.querySelector(s);
 
@@ -104,7 +104,7 @@ export class App {
       // The runtime draws the answer in the same moment, so add the line just after.
       setTimeout(() => {
         const line = drawProof(turn), said = [...document.querySelectorAll("#ns-msgs .ns-msg.bot")].at(-1);
-        if (line && said && turn === this.trail.turn) said.append(line);
+        if (said && turn === this.trail.turn) said.append(...[drawPayWarning(turn), line].filter(Boolean));
       }, 50);
     };
     document.addEventListener("assistant-answers", (e) => this.trail.keep(e.detail));
