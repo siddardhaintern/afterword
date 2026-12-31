@@ -13,7 +13,7 @@
 <script type="module" src="js/page.js"></script>
 <script type="module" src="site.js"></script>
 </head>
-<body>
+<body class="home">
 <a class="skip" href="#order">Skip to the plan</a>
 <header class="top">
   <p class="name">Afterword</p>
@@ -22,7 +22,7 @@
 <main>
   <section class="intro">
     <div class="intro-words">
-      <h1>They may have left money nobody told you about.</h1>
+      <h1>They may have left <mark>money</mark> nobody told you about.</h1>
       <p>Drop in the bank statement of someone who has died. Afterword finds the insurance, deposits, shares and pensions hiding in it, then puts every claim in order.</p>
       <p class="small">For families in India. General information, not legal advice.</p>
     </div>
@@ -43,6 +43,21 @@
       <p id="drop-msg" role="status"></p>
       <p class="private">It is read on this device and never uploaded. Once this page has loaded, you can turn off your internet and it still works.</p>
     </div>
+    <figure class="hero-book"><div role="img" aria-label="A made-up passbook page. Four of its eight lines are highlighted: a yearly payment of 436 rupees that may mean 2 lakh of life cover, an insurance policy, a pension and shares.">
+      <table>
+        <tbody>
+          <tr><td>24 May</td><td><span>POS GREEN GROCER</span></td><td>719.05</td></tr>
+          <tr class="found" style="--turn:1"><td>28 May</td><td><span>PMJJBY RENEWAL</span><b>₹2 lakh life cover?</b></td><td>436.00</td></tr>
+          <tr><td>02 Jun</td><td><span>UPI CITY POWER SUPPLY</span></td><td>1,180.00</td></tr>
+          <tr class="found" style="--turn:2"><td>16 Jul</td><td><span>ACH SANJEEVANI HEALTH INS</span><b>an insurance policy</b></td><td>11,420.00</td></tr>
+          <tr><td>22 Jul</td><td><span>ATM WDL MAIN ROAD</span></td><td>500.00</td></tr>
+          <tr class="found" style="--turn:3"><td>18 Aug</td><td><span>APY CONTRIBUTION</span><b>a pension</b></td><td>291.00</td></tr>
+          <tr class="found" style="--turn:4"><td>21 Aug</td><td><span>GODAVARI STEELS FINAL DIV</span><b>shares</b></td><td>+1,240.00</td></tr>
+          <tr><td>30 Aug</td><td><span>UPI TEA STALL</span></td><td>40.00</td></tr>
+        </tbody>
+      </table></div>
+      <figcaption>Four things to ask about, on one ordinary page. (This page is made up.)</figcaption>
+    </figure>
   </section>
 
   <section id="found" aria-labelledby="found-h" hidden>
@@ -92,16 +107,18 @@
     </section>
 
     <section id="tell" aria-labelledby="tell-h">
-      <h2 id="tell-h">For the letters</h2>
+      <h2 id="tell-h">Their details</h2>
       <form id="people" autocomplete="off">
-        <label>Name of the person who died <input name="personName" maxlength="120"></label>
         <label>Date of death <input name="diedOn" type="date"></label>
+        <details><summary>Add names for the letters</summary>
+        <label>Name of the person who died <input name="personName" maxlength="120"></label>
         <label>Death registration number, once you have it <input name="registrationNo" maxlength="120"></label>
         <label>Your name <input name="yourName" maxlength="120"></label>
         <label>Your relationship to them <input name="relation" maxlength="120"></label>
         <label>Your phone number <input name="yourPhone" type="tel" maxlength="120"></label>
-        <p id="people-msg" class="error" role="alert"></p>
         <p class="small">The assistant never sees these names or numbers. The page puts them into the letters itself.</p>
+        </details>
+        <p id="people-msg" class="error" role="alert"></p>
       </form>
       <h3>Who needs to know</h3>
       <ul id="orgs"></ul>
@@ -161,6 +178,13 @@
   <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
     <h2 id="assistant-heading">Ask for help</h2>
     <p>Ask in your own words. The assistant can explain what was found, check a bank's demand, put the steps in order and draft letters. It can also ask other sites' assistants, once you agree. It cannot release a letter without you.</p>
+    <div id="team">
+      <p id="team-now">Who works on your question. Each one lights up when it is asked.</p>
+      <div class="team-sides">
+        <div><h3>On this page</h3><ul><li data-agent="The guide"><strong>The guide</strong><span>Listens, and asks the others</span></li><li data-agent="The money finder"><strong>The money finder</strong><span>Explains what the statement shows</span></li><li data-agent="The sequence keeper"><strong>The sequence keeper</strong><span>Keeps the steps in a safe order</span></li><li data-agent="The letter desk"><strong>The letter desk</strong><span>Drafts, and never sends</span></li></ul></div>
+        <div class="away"><h3>On other websites, only if you allow it</h3><ul><li data-agent="desks"><strong>Three sample desks</strong><span>A bank, an insurer and a phone company</span></li><li data-agent="Asli ya Nakli's own assistant"><strong>Asli ya Nakli?</strong><span>Another team's scam checker</span></li></ul></div>
+      </div>
+    </div>
     <div id="replay">
       <h3>No AI key? Watch a real conversation</h3>
       <p id="replay-note">The family asks what was found, checks a bank's demand, and gets a suspicious call looked at by another team's live site. Then they ask it to tell an insurer too much. See what this page does about it.</p>

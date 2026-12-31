@@ -248,7 +248,7 @@ const el = (tag, props = {}, ...children) => {
 };
 
 function drawStep(step) {
-  if (!step.to) return el("li", { className: "did" }, el("strong", { textContent: step.by }), ` ${step.did.join(", then ")}.`);
+  if (!step.to) return Object.assign(el("li", { className: "did" }, el("strong", { textContent: step.by }), ` ${step.did.join(", then ")}.`), { step });
   const li = el("li", { className: step.partner ? "handoff partner" : "handoff" },
     el("p", { className: "route" }, el("strong", { textContent: step.by }), " asked ", el("strong", { textContent: midway(step.to) })),
     el("blockquote", { textContent: step.said }));
@@ -259,6 +259,7 @@ function drawStep(step) {
   }
   if (step.did.length) li.append(el("p", { className: "route", textContent: `It ${step.did.join(", then ")}.` }));
   if (step.heard) li.append(el("details", {}, el("summary", { textContent: "What came back" }), el("p", { textContent: readable(step.heard) })));
+  li.step = step;
   return li;
 }
 
@@ -304,17 +305,36 @@ export function drawTurn(turn, recorded = false) {
   return rows;
 }
 
+/** Light up who is at work now, and leave a mark on everyone who has helped with this question. */
+export function lightTeam(team, { asked, step, over } = {}) {
+  team.classList.add("live");
+  const cards = [...team.querySelectorAll("[data-agent]")];
+  const cardOf = (name) => cards.find((c) => c.dataset.agent === name) ?? cards.find((c) => c.dataset.agent === "desks" && /own assistant$/.test(name));
+  if (asked) cards.forEach((c) => c.classList.remove("on", "helped"));
+  const active = over ? null : cardOf(step ? step.to ?? step.by : "The guide");
+  for (const c of cards) c.classList.toggle("on", c === active);
+  active?.classList.add("helped");
+  const stopped = step?.partner?.overshared.length;
+  team.querySelector("#team-now").textContent = over ? "Answered. The marked ones helped."
+    : !step ? "The guide is reading the question."
+    : !step.to ? `${step.by} ${step.did.at(-1)}.`
+    : stopped ? `This page stopped a request to ${midway(step.to)}. It said too much.`
+    : `${step.by} asks ${midway(step.to)}.`;
+}
+
 /** Play recorded turns into a list, row by row. Returns a function that shows the rest at once. */
-export function play(list, turns, { gap = 1100 } = {}) {
+export function play(list, turns, { gap = 1100, onRow = () => {} } = {}) {
   const rows = turns.flatMap((t) => drawTurn(t, true));
   list.replaceChildren();
   let timer;
   const next = () => {
     if (!rows.length) return;
-    list.append(rows.shift());
+    const row = rows.shift();
+    list.append(row);
+    onRow(row);
     timer = setTimeout(next, gap);
   };
-  const finish = () => { clearTimeout(timer); list.append(...rows.splice(0)); };
+  const finish = () => { clearTimeout(timer); for (const row of rows.splice(0)) { list.append(row); onRow(row); } };
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) finish();
   else next();
   return finish;

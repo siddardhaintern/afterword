@@ -197,6 +197,34 @@ body > dialog button { margin-right: 8px; }
 @media (prefers-reduced-motion:reduce) { .fresh .hit .words span { animation:none; } }
 @media print { #found,.telling,#bank { display:none !important; } }
 #ns-profile-hint { color:#7a3d06 !important; font-size:14px; }
+/* The home page: a cloth-bound passbook, its paper, and a highlighter. */
+.home { --cloth:#1b3633; --hand:"Segoe Print","Bradley Hand","Noteworthy","Comic Neue",cursive; }
+.home .top,.home .intro { color:#fff; background:var(--cloth); box-shadow:0 0 0 100vmax var(--cloth); clip-path:inset(0 -100vmax); }
+.home .name { font-size:27px; } .home .top nav a { color:#fff; text-decoration-color:rgb(255 255 255 / .4); text-underline-offset:5px; } .home .top nav a:hover { text-decoration-color:var(--marigold); }
+.home .intro { grid-template:"words book" auto "drop book" 1fr / minmax(0,1fr) minmax(0,1.06fr); gap:22px clamp(32px,5vw,76px); margin-top:-1px; padding:clamp(10px,1.4vw,20px) 0 clamp(40px,4.5vw,64px); }
+.intro-words { grid-area:words; } .home .drop { grid-area:drop; color:var(--ink); border:0; border-radius:4px; padding:22px 24px; box-shadow:0 14px 34px rgb(0 0 0 / .28); }
+.home h1 { font-size:clamp(36px,4vw,54px); line-height:1.12; margin-bottom:14px; } .home h1 mark { color:var(--ink); background:linear-gradient(#f3b63f,#f3b63f) no-repeat 0 78% / 100% 68%; padding:0 .12em; margin:0 -.04em; }
+.home .intro .small { color:#c6d4d1; } .home .drop .small { color:var(--soft); } .home .intro-words p { margin:0 0 10px; }
+.home h2 { font-size:clamp(30px,3.3vw,42px); } .home .drop h2 { font-size:23px; } .home #tell h2 { font-size:26px; }
+.hero-book { grid-area:book; align-self:center; margin:0; color:var(--ink); background:linear-gradient(90deg,rgb(27 54 51 / .2),transparent 26px),#fbfaf3; border-radius:3px 12px 12px 3px; padding:22px 24px 18px 34px; transform:rotate(1.3deg); box-shadow:0 1px 0 #d8d5c4,0 5px 0 -1px #efecdd,0 6px 0 -1px #cfcbb8,0 26px 54px rgb(0 0 0 / .42); }
+.hero-book table { font:15px/1.4 Consolas,"SF Mono",Menlo,monospace; } .hero-book td { text-align:left; vertical-align:top; padding:9px 8px; border-bottom:1px solid #cddad3; } .hero-book tr:last-child td { border-bottom:1px solid #cddad3; } .hero-book td:first-child { white-space:nowrap; color:var(--soft); } .hero-book td:last-child { text-align:right; white-space:nowrap; }
+.hero-book .found span { background:linear-gradient(#f9cf6d,#f9cf6d) no-repeat 0 60% / 100% 92%; padding:2px 4px; margin-left:-4px; font-weight:700; } .hero-book b { display:block; margin-top:3px; color:var(--bad); font:600 19px/1.35 var(--hand); }
+.hero-book figcaption { margin-top:14px; font:600 18px/1.35 var(--serif); }
+.home .hero-book .found span { animation:mark .55s ease-out both; animation-delay:calc(var(--turn) * .75s - .25s); } .hero-book b { animation:note .35s ease-out both; animation-delay:calc(var(--turn) * .75s + .25s); } @keyframes note { from { opacity:0; transform:translateY(5px); } }
+.home .telling { border-top:0; } #found .worth { font-size:34px; }
+.home #bank,.home #assistant { padding-block:clamp(44px,6vw,80px); margin-top:clamp(44px,6vw,80px); clip-path:inset(0 -100vmax); } .home #bank { background:#fff; box-shadow:0 0 0 100vmax #fff; } .home #assistant { background:#e3ebe9; box-shadow:0 0 0 100vmax #e3ebe9; }
+.home #bank-form { background:var(--ground); } .home #bank + #questions { padding-top:clamp(44px,6vw,80px); }
+#bank-points .verdict { display:inline-block; margin:4px 0 8px; padding:3px 12px; border:2px solid currentColor; outline:1px solid currentColor; outline-offset:2px; border-radius:3px; font:700 17px/1.4 var(--serif); letter-spacing:.02em; transform:rotate(-2deg); transform-origin:left; } #bank-points li.no .verdict { animation:stamp .28s ease-in both; } @keyframes stamp { from { opacity:0; transform:rotate(-2deg) scale(1.7); } }
+#people details { margin-bottom:8px; } #people details[open] summary { margin-bottom:10px; }
+#team { margin:26px 0; } #team-now { margin:0 0 14px; font:600 21px/1.35 var(--serif); min-height:1.35em; } .team-sides { display:grid; grid-template-columns:minmax(0,2fr) minmax(0,1fr); gap:0 28px; } #team h3 { margin:0 0 8px; font:600 15px var(--sans); color:var(--soft); }
+#team ul { list-style:none; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin:0; padding:0; } #team .away { border-left:2px dashed #84918f; padding-left:28px; } #team .away ul { grid-template-columns:repeat(2,minmax(0,1fr)); }
+#team li { background:var(--paper); border:1px solid var(--line); border-radius:4px; padding:14px 14px 16px; min-height:128px; transition:transform .25s,background-color .25s,box-shadow .25s; } #team strong { display:block; font:600 18px/1.25 var(--serif); margin-bottom:6px; } #team span { font-size:14px; line-height:1.4; color:var(--soft); display:block; }
+#team li.helped { box-shadow:inset 0 5px 0 var(--marigold); } #team li.on { background:var(--cloth); color:#fff; transform:translateY(-5px); box-shadow:inset 0 5px 0 var(--marigold),0 12px 24px rgb(28 43 42 / .28); } #team li.on span { color:#d5e0de; }
+@media (min-width:901px) { #team.live { position:sticky; top:0; z-index:3; padding:12px 0; background:#e3ebe9; } #team.live span,#team.live h3 { display:none; } #team.live li { min-height:0; padding:15px 12px 11px; } #team.live strong { margin:0; font-size:16px; } #team.live #team-now { margin-bottom:12px; } html:has(#team.live) { scroll-padding-top:150px; } #agent-app.ns-composed-app [data-ns-slot="chat"] { height:600px; } }
+@media (max-width:900px) { .home .intro { grid-template:"words" auto "drop" auto "book" auto / minmax(0,1fr); } .team-sides { grid-template-columns:minmax(0,1fr); gap:20px; } #team ul { grid-template-columns:repeat(2,minmax(0,1fr)); } #team .away { border-left:0; border-top:2px dashed #84918f; padding:18px 0 0; } #team li { min-height:0; } }
+@media (max-width:480px) { .hero-book { padding:14px 12px 14px 20px; transform:none; } .hero-book table { font-size:12.5px; } .hero-book td { padding:7px 4px; } .hero-book b { font-size:16px; } }
+@media (prefers-reduced-motion:reduce) { .home .hero-book .found span,.hero-book b,#bank-points li.no .verdict { animation:none; } #team li { transition:none; } }
+@media print { .home .top { color:var(--ink); background:none; box-shadow:none; } }
 /* Questions, and what stands behind an answer */
 #questions { padding-top:clamp(44px,7vw,84px); } #questions-list { max-width:760px; margin-top:20px; border-top:1px solid var(--line); } #questions-list details { border-bottom:1px solid var(--line); padding:12px 0; } #questions-list summary { font-weight:600; cursor:pointer; padding:4px 0; } #questions-list details p { margin:8px 0; overflow-wrap:anywhere; }
 .proof { margin:10px 0 0; padding-top:8px; border-top:1px solid var(--line); font-size:14px; } .proof p { margin:0 0 8px; font-size:15px; } .proof .proof { font-size:14px; margin:0; } .proof.bad { color:var(--bad); font-weight:600; }

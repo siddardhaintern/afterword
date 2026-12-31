@@ -166,7 +166,7 @@ export class CaseFile {
     const missing = [];
     if (!this.data.people.personName) missing.push("the name of the person who died");
     if (item.type !== "aadhaar" && !this.data.people.yourName) missing.push("your name");
-    if (missing.length) return refuse(`The letter still needs ${missing.join(" and ")}. Type it in "For the letters" on the page, not in the chat.`);
+    if (missing.length) return refuse(`The letter still needs ${missing.join(" and ")}. Type it in "Their details" on the page, not in the chat.`);
     if (item.type === "mobile" && this.plan().find((s) => s.id === id).state === "waiting") return refuse(`Not yet. ${this.whatIf(id).consequences.join(" ")}`);
     return { ok: true, to: item.label, learns: learns(item.type).map((f) => FIELDS[f]), withheld: withheld(item.type).map((f) => FIELDS[f]) };
   }

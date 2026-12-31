@@ -8,7 +8,7 @@ import { SOURCES, TYPES } from "./rules.js";
 import { FIELDS, learns } from "./disclosure.js";
 import { MoneyView } from "./money-view.js";
 import { QUESTIONS } from "./questions.js";
-import { Trail, agentName, drawPayWarning, drawProof, drawTurn, mayHear, overshared, play } from "./trail.js";
+import { Trail, agentName, drawPayWarning, drawProof, drawTurn, lightTeam, mayHear, overshared, play } from "./trail.js";
 
 const $ = (s) => document.querySelector(s);
 
@@ -98,9 +98,13 @@ export class App {
     this.trail = new Trail(() => this.privateValues(), (to) => this.othersThan(to));
     this.trail.onChange = () => {
       $("#trail").hidden = false;
+      const { turn } = this.trail;
+      lightTeam($("#team"), { asked: turn !== this.lit, step: turn.steps.at(-1), over: turn.over });
+      this.lit = turn;
       $("#trail-rows").replaceChildren(...drawTurn(this.trail.turn));
     };
     this.trail.onOver = (turn) => {
+      lightTeam($("#team"), { over: true });
       // The runtime draws the answer in the same moment, so add the line just after.
       setTimeout(() => {
         const line = drawProof(turn), said = [...document.querySelectorAll("#ns-msgs .ns-msg.bot")].at(-1);
@@ -121,7 +125,7 @@ export class App {
       try {
         const recording = await (await fetch(new URL("../recording.json", import.meta.url))).json();
         $("#replay-note").textContent = "Two real conversations with a real AI model, recorded on 27 and 28 December 2026 with invented families. The words are unchanged; the waiting is shortened.";
-        this.finishReplay = play($("#replay-rows"), recording.turns);
+        this.finishReplay = play($("#replay-rows"), recording.turns, { onRow: (row) => lightTeam($("#team"), { asked: row.className === "asked", step: row.step, over: row.className === "answer" || row.className.startsWith("privacy") }) });
         button.textContent = "Show it all at once";
       } catch { $("#replay-note").textContent = "The recording could not load. Please try again."; }
     });
